@@ -1,4 +1,4 @@
-devlanes is an open source program that runs on your computer. It has no accounts and stores no user data on a server. The relays it uses to connect to boxes see [connection metadata](#remote-boxes). This policy covers the devlanes program, its browser extension, its GitHub Action and the devlanes.run website. It is effective from TODO-MERGE-DATE.
+devlanes is an open source program that runs on your computer. It has no accounts and stores no user data on a server. The relays used for direct connections to boxes see [connection metadata](#remote-boxes). This policy covers the devlanes program, its browser extension, its GitHub Action and the devlanes.run website. It is effective from 2026-11-29.
 
 ## The devlanes program
 
@@ -23,7 +23,7 @@ When Claude shows the lane card that `devlanes mcp` returns, the card may load C
 
 ## Remote boxes
 
-Boxes reached over SSH or through a command make none of the requests below. For other boxes, they start when you ask for a ticket (`devlanes daemon pair`, or `p` in the TUI), connect with one or run `devlanes doctor --p2p`. They stop within a few minutes after the last of these ends. A box makes them for as long as a machine stays paired with it.
+Boxes reached over SSH or through a command make none of the requests below. The requests start when you pair a box for a direct connection, connect to one, or check whether your network allows it. They stop within a few minutes after the last of these ends. A box paired this way makes them for as long as a machine stays paired with it.
 
 devlanes-run operates two relays: `relay1.devlanes.run` in Germany and `relay2.devlanes.run` in Finland. They run n0's `iroh-relay` without changes. A relay sees:
 
@@ -45,7 +45,7 @@ A box publishes its public key and relay to n0's DNS service, `dns.iroh.link`. M
 
 devlanes asks your router over UPnP, NAT-PMP or PCP to forward a port. The request stays on your network.
 
-A ticket holds the box's public key, a one-time secret, its relay and up to 8 of its IP addresses. Anyone who sees one learns those addresses.
+A pairing code for a direct connection holds the box's public key, a one-time secret, its relay and up to 8 of its IP addresses. Anyone who sees one learns those addresses.
 
 Set `remote.relays: []` in `~/.devlanes/config.yaml` to turn off the relays and n0's DNS. Boxes on your network stay reachable. To use your own relays instead, list them in `remote.relays`. Set `remote.port_mapping: false` to turn off the router request.
 
