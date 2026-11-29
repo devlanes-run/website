@@ -1,8 +1,8 @@
-devlanes is an open source program that runs on your computer. It has no accounts and stores no user data on a server. When you connect machines by ticket, the relays of devlanes-run see which machines connect and from which IP addresses, hold that in memory while a machine stays connected, and write it to disk only when an error line names a machine, in a log that is rotated, as [Connecting to boxes by ticket](#connecting-to-boxes-by-ticket) describes. This policy covers the devlanes program, its browser extension, its GitHub Action and the devlanes.run website. It is effective from TODO-MERGE-DATE.
+devlanes is an open source program that runs on your computer. It has no accounts and stores no user data on a server. The relays it uses to connect to boxes see [connection metadata](#remote-boxes). This policy covers the devlanes program, its browser extension, its GitHub Action and the devlanes.run website. It is effective from TODO-MERGE-DATE.
 
 ## The devlanes program
 
-devlanes sends no telemetry, usage data or crash reports. It connects to the services in your own lanes and to the machines you add as remote boxes. When you connect to a box by ticket, it also contacts relay servers, n0's DNS service and your router, as [Connecting to boxes by ticket](#connecting-to-boxes-by-ticket) describes. When a lane's infra image is missing, Docker pulls it from that image's registry.
+devlanes sends no telemetry, usage data or crash reports. It connects to the services in your own lanes and to the machines you add as remote boxes. Connecting to a box can also make the requests under [Remote boxes](#remote-boxes). When a lane's infra image is missing, Docker pulls it from that image's registry.
 
 Its other requests are release checks. The daemon checks 30 seconds after it starts, then every 4 hours and when the TUI opens if the last check is more than an hour old. It asks the source you installed devlanes from for the latest version.
 
@@ -21,23 +21,33 @@ The install scripts at `devlanes.run/install.sh` and `devlanes.run/install.ps1` 
 
 When Claude shows the lane card that `devlanes mcp` returns, the card may load Claude's fonts from `assets.claude.ai`.
 
-## Connecting to boxes by ticket
+## Remote boxes
 
-A machine can pair with a box by a one-time ticket and then connect to it directly, peer to peer, without SSH. devlanes makes none of the requests in this section until you ask for a ticket with `devlanes daemon pair` or `p` in the TUI's Boxes view, connect with a ticket, or run `devlanes doctor --p2p`. They run while this machine has a ticket open, has a machine paired with it by ticket, or is connected to or trying to reach a box paired by ticket, and for a few minutes after `devlanes doctor --p2p`. They stop within a few minutes after the last of those ends. On a box, that means for as long as any machine stays paired with it by ticket.
+Boxes reached over SSH or through a command make none of the requests below. For other boxes, they start when you ask for a ticket (`devlanes daemon pair`, or `p` in the TUI), connect with one or run `devlanes doctor --p2p`. They stop within a few minutes after the last of these ends. A box makes them for as long as a machine stays paired with it.
 
-devlanes-run operates two relay servers, `relay1.devlanes.run` in Germany and `relay2.devlanes.run` in Finland. They run n0's open source `iroh-relay`, unmodified. While the requests run, devlanes keeps one connection to a relay and sends a probe to each relay to learn this machine's public IP address and port. A relay sees the public key of each machine that connects, the IP address and port it connects from, when it connects and disconnects, and the sender, recipient and size of each packet it forwards. Until two machines have a direct path, the relay forwards their handshake, which is encrypted end to end. The traffic of your lanes then goes directly between the two machines. When the direct path is lost, devlanes closes the connection within about 3 seconds, and what the session sends in that time can cross a relay, encrypted end to end with keys the relay never has.
+devlanes-run operates two relays: `relay1.devlanes.run` in Germany and `relay2.devlanes.run` in Finland. They run n0's `iroh-relay` without changes. A relay sees:
 
-A relay keeps nothing on disk except its TLS certificate and the Let's Encrypt account it gets the certificate with. It holds the machines connected to it in memory only. Its metrics are counters, such as connections accepted, bytes forwarded and distinct keys per day. It logs errors only, and an error line can name a machine's IP address, port and a short form of its key. The log is rotated at 3 files of 10 MB, so older lines are deleted. The relays' configuration is in [devlanes-run/relay](https://github.com/devlanes-run/relay).
+- the public key of each machine that connects
+- the IP address and port it connects from
+- when it connects and disconnects
+- the sender, recipient and size of each packet it forwards
 
-A box that listens for machines, because a ticket is open or a machine is paired with it by ticket, publishes a signed record of its public key and its relay to `dns.iroh.link`. That DNS service is run by n0, the makers of the iroh library devlanes connects with. A machine that connects to a box paired by ticket looks up the box's record there when it dials. n0 receives the key, the relay's address and the IP address each publish and each lookup comes from.
+Lane traffic goes directly between the machines. For up to about 3 seconds after the direct path is lost, it can cross a relay, which cannot decrypt it.
 
-With `remote.port_mapping` on, the default, devlanes asks your router over UPnP, NAT-PMP or PCP to forward a port to this machine. That request stays on your local network.
+A relay keeps on disk:
 
-A ticket holds the box's public key, a one-time secret, the box's relay and up to 8 of its IP addresses, local and public. Anyone who sees a ticket learns those addresses, also after it was used or expired.
+- its TLS certificate and Let's Encrypt account
+- an error log, rotated at 3 files of 10 MB
 
-Set `remote.relays: []` in `~/.devlanes/config.yaml` to turn off the relays and n0's DNS. Machines on one network still reach each other at the addresses in a ticket. To use relays of your own, list them in `remote.relays`, and devlanes contacts those relays and not the ones of devlanes-run. Set `remote.port_mapping: false` to turn off the router request.
+An error line can name a machine's IP address, port and a short form of its key. A relay holds connected machines in memory only. Its metrics are counters.
 
-devlanes still sends no telemetry. The relays and n0 receive nothing readable about your projects, lanes, environments or files.
+A box publishes its public key and relay to n0's DNS service, `dns.iroh.link`. Machines connecting to the box look it up there. n0 receives the key, the relay and the IP address of each request.
+
+devlanes asks your router over UPnP, NAT-PMP or PCP to forward a port. The request stays on your network.
+
+A ticket holds the box's public key, a one-time secret, its relay and up to 8 of its IP addresses. Anyone who sees one learns those addresses.
+
+Set `remote.relays: []` in `~/.devlanes/config.yaml` to turn off the relays and n0's DNS. Boxes on your network stay reachable. To use your own relays instead, list them in `remote.relays`. Set `remote.port_mapping: false` to turn off the router request.
 
 ## The browser extension
 
