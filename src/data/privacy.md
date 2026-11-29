@@ -1,8 +1,8 @@
-devlanes is an open source program that runs on your computer. It has no accounts and keeps no user data on a server. This policy covers the devlanes program, its browser extension, its GitHub Action and the devlanes.run website. It is effective from 2026-11-28.
+devlanes is an open source program that runs on your computer. It has no accounts and stores no user data on a server. The relays used for direct connections to boxes see [connection metadata](#remote-boxes). This policy covers the devlanes program, its browser extension, its GitHub Action and the devlanes.run website. It is effective from 2026-11-29.
 
 ## The devlanes program
 
-devlanes sends no telemetry, usage data or crash reports. It connects to the services in your own lanes and to the machines you add as remote boxes. When a lane's infra image is missing, Docker pulls it from that image's registry.
+devlanes sends no telemetry, usage data or crash reports. It connects to the services in your own lanes and to the machines you add as remote boxes. Connecting to a box can also make the requests under [Remote boxes](#remote-boxes). When a lane's infra image is missing, Docker pulls it from that image's registry.
 
 Its other requests are release checks. The daemon checks 30 seconds after it starts, then every 4 hours and when the TUI opens if the last check is more than an hour old. It asks the source you installed devlanes from for the latest version.
 
@@ -20,6 +20,34 @@ Set `updates.mode: disable` in `~/.devlanes/config.yaml`, or set `DEVLANES_NO_UP
 The install scripts at `devlanes.run/install.sh` and `devlanes.run/install.ps1` download the release files from GitHub.
 
 When Claude shows the lane card that `devlanes mcp` returns, the card may load Claude's fonts from `assets.claude.ai`.
+
+## Remote boxes
+
+Boxes reached over SSH or through a command make none of the requests below. The requests start when you pair a box for a direct connection, connect to one, or check whether your network allows it. They stop within a few minutes after the last of these ends. A box paired this way makes them for as long as a machine stays paired with it.
+
+devlanes-run operates two relays: `relay1.devlanes.run` in Germany and `relay2.devlanes.run` in Finland. They run n0's `iroh-relay` without changes. A relay sees:
+
+- the public key of each machine that connects
+- the IP address and port it connects from
+- when it connects and disconnects
+- the sender, recipient and size of each packet it forwards
+
+Lane traffic goes directly between the machines. For up to about 3 seconds after the direct path is lost, it can cross a relay, which cannot decrypt it.
+
+A relay keeps on disk:
+
+- its TLS certificate and Let's Encrypt account
+- an error log, rotated at 3 files of 10 MB
+
+An error line can name a machine's IP address, port and a short form of its key. A relay holds connected machines in memory only. Its metrics are counters.
+
+A box publishes its public key and relay to n0's DNS service, `dns.iroh.link`. Machines connecting to the box look it up there. n0 receives the key, the relay and the IP address of each request.
+
+devlanes asks your router over UPnP, NAT-PMP or PCP to forward a port. The request stays on your network.
+
+A pairing code for a direct connection holds the box's public key, a one-time secret, its relay and up to 8 of its IP addresses. Anyone who sees one learns those addresses.
+
+Set `remote.relays: []` in `~/.devlanes/config.yaml` to turn off the relays and n0's DNS. Boxes on your network stay reachable. To use your own relays instead, list them in `remote.relays`. Set `remote.port_mapping: false` to turn off the router request.
 
 ## The browser extension
 
