@@ -16,7 +16,7 @@ Sentence case everywhere. No em dashes, no "A · B · C" strings, no arrows in l
 
 | Token       | Light     | Dark      |
 | ----------- | --------- | --------- |
-| Surface     | `#f2f2ef` | `#22211e` |
+| Surface     | `#e9e7e1` | `#22211e` |
 | Text        | `#24231f` | `#f2f0ea` |
 | Muted text  | `#63615a` | `#b0ada3` |
 | Border      | `#d1cfc7` | `#4c4941` |
