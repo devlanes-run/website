@@ -107,9 +107,10 @@
         border-radius: 12px;
         overflow: hidden;
       }
+      /* The popup is 440px wide, so the captures show at 1.2 times its size. */
       .popup img {
         display: block;
-        width: 456px;
+        width: 528px;
       }
       .light .popup {
         border: 1px solid #d1cfc7;
@@ -120,10 +121,6 @@
       .dark .popup {
         border: 1px solid #4c4941;
         box-shadow: 0 18px 48px rgb(0 0 0 / 0.45);
-      }
-      /* Ends the popup after acme@1, before the fixture's idle lane and its orange hint. */
-      #boxes .popup {
-        height: 442px;
       }
 
       /* A browser window on a lane's sign-in page, with the login menu open under the email field. */
@@ -304,9 +301,9 @@
         color: #24231f;
       }
       /* The popup runs off the bottom edge, so it can stay at the screenshots' size. The edge
-         falls on the gap after acme@2, so no line of text is cut in half. */
+         falls on the rule under the api row, so no row is cut in half. */
       #marquee .popup {
-        margin-top: 104px;
+        margin-top: 117px;
         border: 1px solid #d9ad2e;
         box-shadow: 0 18px 48px rgb(0 0 0 / 0.2);
       }
@@ -316,20 +313,20 @@
     <section id="lanes" class="slide light">
       <div class="text">
         <div class="brand"><img src="../../public/assets/mark-on-light.svg" alt="" />devlanes</div>
-        <h1>Every lane of every project and its URLs</h1>
+        <h1>The services of the lane you are on</h1>
         <p>
-          The popup lists the lanes devlanes runs. It opens the page you are on in another lane and
-          keeps the path, query and hash.
+          The popup opens on the lane of the current tab, with each service and its URLs. It opens
+          the same page in another lane and keeps the path, query and hash.
         </p>
       </div>
-      <div class="popup"><img src="img/local-light.png" alt="" /></div>
+      <div class="popup"><img src="img/lane-light.png" alt="" /></div>
     </section>
 
     <section id="boxes" class="slide dark">
       <div class="text">
         <div class="brand"><img src="../../public/assets/mark-on-dark.svg" alt="" />devlanes</div>
         <h1>Pick the machine that serves a lane</h1>
-        <p>When remote boxes run a lane too, switch between them and this machine from the popup.</p>
+        <p>When a remote box has the lane too, switch between it and this machine from the popup.</p>
       </div>
       <div class="popup"><img src="img/boxes-dark.png" alt="" /></div>
     </section>
@@ -366,8 +363,8 @@
         <div class="brand"><img src="../../public/assets/mark-on-light.svg" alt="" />devlanes</div>
         <h1>Logins and settings stay in this browser</h1>
         <p>
-          Passwords are stored unencrypted, so use the fill for test accounts only. The extension
-          talks only to devlanes on this machine and makes no network requests of its own.
+          Passwords are stored unencrypted, so save test accounts only. The extension talks only to
+          devlanes on this machine and makes no network requests of its own.
         </p>
       </div>
       <div class="popup"><img src="img/settings-light.png" alt="" /></div>
@@ -383,11 +380,11 @@
         <div class="brand"><img src="../../public/assets/mark-on-sign.svg" alt="" />devlanes</div>
         <h1>Your lanes in the browser</h1>
         <p>
-          Open the page you are on in another lane. Fill a test login saved on one lane into the
-          others.
+          See the services of the lane you are on. Open the page in another lane. Fill a test login
+          saved on one lane into the others.
         </p>
       </div>
-      <div class="popup"><img src="img/local-light.png" alt="" /></div>
+      <div class="popup"><img src="img/lane-light.png" alt="" /></div>
     </section>
 
     <section id="icon"><img src="../../public/favicon.svg" width="96" height="96" alt="" /></section>
