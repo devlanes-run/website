@@ -6,6 +6,11 @@ import { examplesGroup } from './example-taxonomy.mjs';
 
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
+  // The docs overview is titled like the site, and "devlanes | devlanes" names nothing: search
+  // engines replace it with a heading of their choosing.
+  const title = route.head.find(({ tag }) => tag === 'title');
+  if (title && route.entry.data.title === route.siteTitle)
+    title.content = `${route.siteTitle} docs`;
   const inExamples = route.id.startsWith('examples/');
   const group = route.sidebar.find(
     (entry) => entry.type === 'group' && entry.label === examplesGroup

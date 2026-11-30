@@ -252,12 +252,18 @@ export function parseLastUpdated(log, sourcePath) {
   return dates;
 }
 
-/** Last-change dates of the files under `sourcePath`; empty when there is no Git history. */
+/**
+ * Last-change dates of the files under `sourcePath`; empty when there is no Git history, or a
+ * shallow one, where the newest commit looks like the last change of every file.
+ */
 export async function historyDates(repositoryRoot, sourcePath) {
   try {
+    const git = ['-C', repositoryRoot];
+    const shallow = await run('git', [...git, 'rev-parse', '--is-shallow-repository']);
+    if (shallow.stdout.trim() === 'true') return new Map();
     const { stdout } = await run(
       'git',
-      ['-C', repositoryRoot, 'log', '--format=%x1f%cI', '--name-only', '--', sourcePath],
+      [...git, 'log', '--format=%x1f%cI', '--name-only', '--', sourcePath],
       { maxBuffer: 64 * 1024 * 1024 }
     );
     return parseLastUpdated(stdout, sourcePath);
@@ -267,9 +273,10 @@ export async function historyDates(repositoryRoot, sourcePath) {
 }
 
 /**
- * Ids and sidebar orders of the pages in the collection, read from disk so astro.config.mjs can
- * build the sidebar before Astro loads the collection. Pages Starlight leaves out of the sidebar
- * are skipped, since naming one there fails the build. Empty before the first sync.
+ * Ids, sidebar orders and last-change dates of the pages in the collection, read from disk so
+ * astro.config.mjs can build the sidebar and the sitemap before Astro loads the collection. Pages
+ * Starlight leaves out of the sidebar are skipped, since naming one there fails the build. Empty
+ * before the first sync.
  */
 export async function importedPages() {
   const files = await readdir(contentDir, { recursive: true }).catch(() => []);
@@ -285,7 +292,8 @@ export async function importedPages() {
         if (data.draft === true || data.sidebar?.hidden === true) return null;
         const id = typeof data.slug === 'string' ? data.slug : parts.map(slugify).join('/');
         const order = typeof data.sidebar?.order === 'number' ? data.sidebar.order : undefined;
-        return { id, order };
+        const updated = typeof data.lastUpdated === 'string' ? data.lastUpdated : undefined;
+        return { id, order, updated };
       })
   );
   return pages.filter((page) => page !== null);

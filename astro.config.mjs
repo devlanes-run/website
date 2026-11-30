@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
@@ -8,7 +9,7 @@ import { pluginConfigDocs } from './integrations/config-docs.mjs';
 import { pluginConsole } from './integrations/console-blocks.mjs';
 import directives from './integrations/directives.mjs';
 import markdown from './integrations/markdown.mjs';
-import { importedNav, importedPages } from './scripts/sync-docs.mjs';
+import { historyDates, importedNav, importedPages } from './scripts/sync-docs.mjs';
 import { groupDocs, isGroup } from './src/lib/docs-nav.mjs';
 import { categories, examplesGroup, taxonomyIcons } from './src/lib/example-taxonomy.mjs';
 import { siteDescription as description } from './src/lib/site.mjs';
@@ -35,6 +36,21 @@ const catalog = JSON.parse(
     () => '{"examples":[]}'
   )
 );
+// The sitemap's lastmod of each route, from the Git history of the file behind it: a synced page
+// has its source's date, a page of this repository its own. A route without a date goes without:
+// crawlers stop trusting every lastmod of a sitemap once some are guessed.
+const ownPages = await historyDates(fileURLToPath(new URL('.', import.meta.url)), 'src/pages');
+const updated = new Map([
+  ...[...ownPages]
+    .filter(([file]) => file.endsWith('.astro'))
+    .map(([file, date]) => [
+      `/${file.replace(/(^|\/)index\.astro$|\.astro$/, '')}/`.replace('//', '/'),
+      date
+    ]),
+  ...pages.flatMap((page) => (page.updated ? [[`/${page.id}/`, page.updated]] : [])),
+  // The examples index lists the catalogue, which changes more often than its page.
+  ...(catalog.updated ? [['/examples/', catalog.updated]] : [])
+]);
 const examplesSidebar = categories
   .map(({ id, label }) => ({
     label,
@@ -92,7 +108,12 @@ export default defineConfig({
         logos: examplesIcons.logos ?? []
       }
     }),
-    sitemap(),
+    sitemap({
+      serialize: (item) => {
+        const lastmod = updated.get(new URL(item.url).pathname);
+        return lastmod ? { ...item, lastmod } : item;
+      }
+    }),
     checkNav(),
     // Before Starlight, whose catch-all for unknown directives runs right after it.
     directives(),

@@ -1,0 +1,57 @@
+# Docs pages that moved. Search engines and old links still ask for these paths, and a 404
+# drops what the old page had earned. A page removed without a successor is left to 404.
+# A rule matches its path exactly, so each one is here with and without the trailing slash.
+
+# The guides of 0.13.0 and earlier, rewritten as learn, how-to, concepts and reference pages.
+/docs/getting-started/ /docs/install/ 301
+/docs/getting-started /docs/install/ 301
+/docs/design/ /docs/concepts/lanes-and-projects/ 301
+/docs/design /docs/concepts/lanes-and-projects/ 301
+/docs/examples/ /examples/ 301
+/docs/examples /examples/ 301
+/docs/remote/ /docs/learn/remote/ 301
+/docs/remote /docs/learn/remote/ 301
+/docs/security/ /docs/concepts/security/ 301
+/docs/security /docs/concepts/security/ 301
+/docs/guides/https/ /docs/concepts/hostnames-and-https/ 301
+/docs/guides/https /docs/concepts/hostnames-and-https/ 301
+/docs/guides/infra/ /docs/learn/databases/ 301
+/docs/guides/infra /docs/learn/databases/ 301
+/docs/guides/languages/ /docs/how-to/projects/runtimes/ 301
+/docs/guides/languages /docs/how-to/projects/runtimes/ 301
+/docs/guides/lifecycle/ /docs/concepts/lanes-and-projects/ 301
+/docs/guides/lifecycle /docs/concepts/lanes-and-projects/ 301
+/docs/guides/mcp/ /docs/how-to/agents/set-up/ 301
+/docs/guides/mcp /docs/how-to/agents/set-up/ 301
+/docs/guides/ports-and-env/ /docs/concepts/ports/ 301
+/docs/guides/ports-and-env /docs/concepts/ports/ 301
+/docs/guides/presets/ /docs/how-to/projects/vite-and-next/ 301
+/docs/guides/presets /docs/how-to/projects/vite-and-next/ 301
+/docs/guides/remote-cloudflare/ /docs/how-to/remote/cloudflare/ 301
+/docs/guides/remote-cloudflare /docs/how-to/remote/cloudflare/ 301
+/docs/guides/remote-command/ /docs/how-to/remote/connect-by-command/ 301
+/docs/guides/remote-command /docs/how-to/remote/connect-by-command/ 301
+/docs/guides/remote-multiple-boxes/ /docs/how-to/remote/several-boxes/ 301
+/docs/guides/remote-multiple-boxes /docs/how-to/remote/several-boxes/ 301
+/docs/guides/remote-setup/ /docs/how-to/remote/prepare-a-box/ 301
+/docs/guides/remote-setup /docs/how-to/remote/prepare-a-box/ 301
+/docs/guides/remote-tailscale/ /docs/how-to/remote/tailscale/ 301
+/docs/guides/remote-tailscale /docs/how-to/remote/tailscale/ 301
+/docs/guides/run-scripts/ /docs/how-to/projects/run-scripts/ 301
+/docs/guides/run-scripts /docs/how-to/projects/run-scripts/ 301
+/docs/guides/services/ /docs/learn/connecting-services/ 301
+/docs/guides/services /docs/learn/connecting-services/ 301
+/docs/guides/terminals/ /docs/reference/config/user/terminal/ 301
+/docs/guides/terminals /docs/reference/config/user/terminal/ 301
+/docs/guides/updates/ /docs/how-to/update/ 301
+/docs/guides/updates /docs/how-to/update/ 301
+/docs/guides/windows/ /docs/reference/windows/ 301
+/docs/guides/windows /docs/reference/windows/ 301
+/docs/guides/wsl/ /docs/reference/windows/ 301
+/docs/guides/wsl /docs/reference/windows/ 301
+
+# Renamed since the rewrite.
+/docs/concepts/idle-lanes/ /docs/concepts/freezing/ 301
+/docs/concepts/idle-lanes /docs/concepts/freezing/ 301
+/docs/how-to/tests/ /docs/how-to/ci/tests/ 301
+/docs/how-to/tests /docs/how-to/ci/tests/ 301

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { toStarlightPage } from './sync-docs.mjs';
+import { historyDates, toStarlightPage } from './sync-docs.mjs';
 
 const run = promisify(execFile);
 const repository = 'devlanes-run/examples';
@@ -21,7 +21,7 @@ async function git(directory, ...args) {
   return stdout.trim();
 }
 
-/** A local checkout named by EXAMPLES_DIR, for previews, or a shallow clone of the branch. */
+/** A local checkout named by EXAMPLES_DIR, for previews, or a clone of the branch. */
 async function checkout(env = process.env) {
   if (env.EXAMPLES_DIR) {
     const root = resolve(env.EXAMPLES_DIR);
@@ -30,7 +30,8 @@ async function checkout(env = process.env) {
   }
   const root = await mkdtemp(join(tmpdir(), 'website-examples-'));
   const url = `https://github.com/${repository}.git`;
-  await run('git', ['clone', '--quiet', '--depth=1', `--branch=${branch}`, url, root]);
+  // The whole history, without the contents of past files, gives each page its date.
+  await run('git', ['clone', '--quiet', '--filter=blob:none', `--branch=${branch}`, url, root]);
   return {
     root,
     commit: await git(root, 'rev-parse', 'HEAD'),
@@ -66,6 +67,7 @@ export async function syncExamples() {
     // A planned example has no folder yet.
     const examples = catalog.examples.filter((example) => example.status === 'ready');
     const slugs = new Set(examples.map(({ slug }) => slug));
+    const dates = await historyDates(root, '.');
     await rm(pagesDir, { recursive: true, force: true });
     await mkdir(pagesDir, { recursive: true });
     for (const { slug, description } of examples) {
@@ -73,11 +75,14 @@ export async function syncExamples() {
       const source = { repository, editBranch: branch, path: slug, target: `examples/${slug}` };
       // The page's description is the catalogue's, which the index and llms.txt show too.
       const described = `---\ndescription: ${JSON.stringify(description)}\n---\n\n${readme}`;
-      const page = toStarlightPage(described, 'README.md', { source, commit });
+      const updated = new Map([['README.md', dates.get(`${slug}/README.md`)]]);
+      const page = toStarlightPage(described, 'README.md', { source, commit, updated });
       await writeFile(join(pagesDir, `${slug}.md`), siteLinks(page, slugs));
     }
     await mkdir(dirname(dataFile), { recursive: true });
-    await writeFile(dataFile, `${JSON.stringify({ repository, commit, examples }, null, 2)}\n`);
+    // The date is the catalogue's: it is what the examples index shows.
+    const data = { repository, commit, updated: dates.get('catalog.json'), examples };
+    await writeFile(dataFile, `${JSON.stringify(data, null, 2)}\n`);
     console.log(`Synced ${repository}@${commit.slice(0, 12)}: ${examples.length} examples.`);
   } finally {
     await cleanup();

@@ -27,27 +27,42 @@
 
 /llms.txt
   Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex
 
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
+  X-Robots-Tag: noindex
+
+# Every page has a Markdown twin with the same text. Search engines index the HTML page only;
+# the twins, like the other files here that programs read, stay open to fetch.
+/*.md
+  X-Robots-Tag: noindex
 
 https://:preview.devlanes.run/*
+  X-Robots-Tag: noindex
+
+# The workers.dev copies of the site, when the account serves them.
+https://:version.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
 
 /v1/schema.json
   Content-Type: application/schema+json; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex
 
 /v1/user-schema.json
   Content-Type: application/schema+json; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex
 
 /install.sh
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex
 
 /install.ps1
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex

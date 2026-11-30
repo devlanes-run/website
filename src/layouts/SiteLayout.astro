@@ -25,6 +25,14 @@ const pageTitle = title ? `${title} | devlanes` : `devlanes: ${tagline}`;
 const canonical = `https://devlanes.run${path}`;
 const socialDescription =
   'An open source CLI that runs your dev stack per Git worktree: own ports, own hostnames, own databases.';
+// Every place devlanes is published, so search engines tie those listings to this site.
+const sameAs = [
+  'https://github.com/devlanes-run/devlanes',
+  'https://www.npmjs.com/package/devlanes',
+  'https://pypi.org/project/devlanes/',
+  'https://crates.io/crates/devlanes',
+  'https://chromewebstore.google.com/detail/devlanes/konofbnhgejkgkonkleipkkpkphbfgee'
+];
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -35,7 +43,7 @@ const structuredData = {
       url: 'https://devlanes.run/',
       description,
       inLanguage: 'en',
-      sameAs: 'https://github.com/devlanes-run/devlanes'
+      sameAs
     },
     {
       '@type': 'SoftwareApplication',
@@ -48,7 +56,7 @@ const structuredData = {
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
       description:
         'devlanes runs a dev stack per Git worktree, with separate ports, hostnames and data for each lane, kept running by a per-user daemon.',
-      sameAs: 'https://github.com/devlanes-run/devlanes'
+      sameAs
     }
   ]
 };
