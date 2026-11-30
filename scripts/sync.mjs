@@ -24,10 +24,22 @@ export const sources = [
     dirEnv: 'DEVLANES_DIR',
     docs: { path: 'docs', target: 'docs' },
     // The config reference, built from the schemas below once they are in public/v1/.
-    generate: async () => {
+    generate: async (root) => {
       const read = async (name) => JSON.parse(await readFile(join(publicDir, 'v1', name), 'utf8'));
       const schemas = { project: await read('schema.json'), user: await read('user-schema.json') };
-      return configReference(schemas).pages;
+      // A generated page has no file of its own: it last changed when its schema did, and the
+      // overview of both when the newer one did.
+      const dates = await historyDates(root, 'crates/config');
+      const project = dates.get('schema.json');
+      const user = dates.get('user-schema.json');
+      const newer = user && project && Date.parse(user) > Date.parse(project) ? user : project;
+      return configReference(schemas).pages.map((page) => {
+        const kind = page.file.split('/')[2];
+        const updated = kind === 'project' ? project : kind === 'user' ? user : newer;
+        if (!updated) return page;
+        const markdown = page.markdown.replace(/^---\n/, `---\nlastUpdated: ${updated}\n`);
+        return { ...page, markdown };
+      });
     },
     files: [
       ['crates/config/schema.json', 'v1/schema.json'],
@@ -263,7 +275,7 @@ async function syncSource(source) {
       source: { repository, editBranch, ...docs },
       commit,
       updated: await historyDates(root, docs.path),
-      generated: source.generate ? await source.generate() : []
+      generated: source.generate ? await source.generate(root) : []
     });
     if (replaced.length) {
       console.warn(`Replaced by generated pages: ${replaced.join(', ')}`);

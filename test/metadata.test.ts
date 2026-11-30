@@ -45,6 +45,17 @@ test('generated crawler documents and assets are available', async ({ request })
   }
 });
 
+// The docs come from another repository: a release that moves a page again would leave a
+// redirect pointing at a 404, and nobody visits the old paths to notice.
+test('every redirect of a moved page lands on a page', async ({ request }) => {
+  const rules = (await (await request.get('/_redirects')).text())
+    .split('\n')
+    .filter((line) => line.startsWith('/'));
+  const destinations = new Set(rules.map((rule) => rule.split(' ')[1] ?? ''));
+  expect(destinations.size).toBeGreaterThan(0);
+  for (const path of destinations) expect((await request.get(path)).ok(), path).toBe(true);
+});
+
 test('social metadata, structured data and analytics are emitted', async ({ page }) => {
   await page.route('https://metrics.arthur.one/**', (route) => route.fulfill({ body: '' }));
   await page.goto('/');
