@@ -5,26 +5,31 @@ import Terminal from './Terminal.astro';
 
 <Section
   id="remote"
-  title="Run the lanes on a VPS, a container or a codespace. It opens no ports."
+  title="Run the lanes on a VPS, a container or a codespace."
   reverse
   more={{ href: '/remote/', label: 'More about remote machines' }}
 >
   <p>
-    Pair once over ssh. Your laptop's daemon then mirrors the remote hostnames and ports, same
-    names, same numbers, so the URL a service prints there is the one you open here, with the
-    certificate you already trust.
+    Pair once with a code the box prints. Your laptop's daemon then mirrors the remote hostnames and
+    ports, same names, same numbers, so the URL a service prints there is the one you open here,
+    with the certificate you already trust.
   </p>
-  <p>Nothing is published, and the remote machine needs no forwarding enabled.</p>
+  <p>
+    The connection between the two machines is direct and encrypted end to end. The box needs no SSH
+    and no port forwarded on its router.
+  </p>
   <div slot="visual" class="terminal-stack">
     <Terminal title="on my-vps">
       <pre class="terminal-content"><span class="command">$ devlanes daemon pair</span>
-pairing code: <span class="url">K7QM-3XWD</span>
-it works once and expires in 10 minutes
-on your other machine, run:
-  devlanes remote connect &lt;box&gt; --code K7QM-3XWD</pre>
+pairing code, valid once for 10 minutes:
+
+<span class="url">dlp15q6kzh6pzlyynakfwihmki7tymsmckkiczqwdicbertzcsqtiuv6npc4ably4wbxm26ckucdoet36g6ipdfmtq3h3ehi2qtvjvkvrz7rizzulo2ttl2g6k3nfslmtyeabyfobr63pqdg2epnnqbo3exqy6bqrbhr3xxqjqbzcp2ze</span>
+
+on your other machine, run: devlanes remote connect &lt;pairing-code&gt;
+For a machine that reaches this one over SSH or through a command: devlanes daemon pair --short</pre>
     </Terminal>
     <Terminal title="on your laptop">
-      <pre class="terminal-content"><span class="command">$ devlanes remote connect my-vps --code K7QM-3XWD</span>
+      <pre class="terminal-content"><span class="command">$ devlanes remote connect dlp15q6kzh6pzlyynakfwihmki7tymsmckkiczqwdicbertzcsqtiuv6npc4ably4wbxm26ckucdoet36g6ipdfmtq3h3ehi2qtvjvkvrz7rizzulo2ttl2g6k3nfslmtyeabyfobr63pqdg2epnnqbo3exqy6bqrbhr3xxqjqbzcp2ze --name my-vps --background</span>
 <span class="command">$ devlanes url ls</span>
 HOST                      TARGET       PORT   STATE
 api.myapp1.localhost  ->  myapp@1:api  20010  <span class="success">ready</span>

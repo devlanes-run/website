@@ -1,6 +1,6 @@
 // Shared by astro.config.mjs, the site layout and the files written for language models.
 export const siteDescription =
-  'devlanes is an open source CLI and daemon that runs your dev stack per Git worktree, each with its own ports, hostnames and databases, on your machine or mirrored from a box over ssh.';
+  'devlanes is an open source CLI and daemon that runs your dev stack per Git worktree, each with its own ports, hostnames and databases, on your machine or mirrored from a box.';
 
 // Pages outside the docs. integrations/markdown.mjs converts each one's built HTML into its
 // Markdown twin, and llms.txt lists them under Optional. A page with `endpoint` writes its own
