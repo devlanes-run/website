@@ -1,0 +1,213 @@
+---
+import { Icon } from 'astro-icon/components';
+import { release } from '../lib/release';
+import Mark from './Mark.astro';
+import Section from './Section.astro';
+
+// The page's story as one picture: a browser with a tab per lane of myapp, and beside it the way
+// a request takes, from the daemon on the laptop to the daemon on the box. main runs on the
+// laptop; feat/checkout and agent/perf run on my-vps, whose ports start at 28000 as in "Prepare a
+// box". Picking a tab changes the page and lights the route (src/scripts/route.ts).
+const path = '/checkout';
+const lanes = [
+  { index: 0, branch: 'main', host: 'myapp.localhost', machine: 'your laptop', port: 20001 },
+  { index: 1, branch: 'feat/checkout', host: 'myapp1.localhost', machine: 'my-vps', port: 28011 },
+  { index: 2, branch: 'agent/perf', host: 'myapp2.localhost', machine: 'my-vps', port: 28021 }
+];
+const first = 1;
+const boxLanes = lanes.filter(({ machine }) => machine === 'my-vps');
+const boxOn = boxLanes.map(({ index }) => index).join(' ');
+const captions = [
+  'main runs on your laptop. The request never leaves the machine.',
+  'feat/checkout runs on my-vps. Your laptop answers the name and passes the request on.',
+  'agent/perf runs on my-vps too, under a name of its own.'
+];
+---
+
+<Section
+  id="checkout"
+  title="A branch on a VPS, open on your localhost."
+  stacked
+  more={{ href: '/why/', label: 'Why devlanes' }}
+>
+  <p>
+    An agent runs feat/checkout on <code>my-vps</code>. You open it in the browser on your laptop,
+    under a name on your own localhost, and the devlanes daemon on your laptop passes each request
+    to the VPS. main keeps running on your laptop next to it.
+  </p>
+  <p>
+    You pair the two machines once. After that a new branch needs nothing from you: no DNS record,
+    no wildcard certificate and no port to forward by hand.{' '}
+    <a href="/remote/">Connect a remote machine</a>.
+  </p>
+  <div slot="visual" class="route-map" data-route data-lane={first}>
+    <div class="browser">
+      <div class="browser-tabs">
+        <span class="terminal-dots" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        <div class="browser-tablist" role="tablist" aria-label="The lanes of myapp">
+          {lanes.map(({ index, host, branch }) => (
+            <button
+              type="button"
+              role="tab"
+              id={`route-tab-${index}`}
+              aria-selected={index === first ? 'true' : 'false'}
+              aria-controls="route-page"
+              tabindex={index === first ? 0 : -1}
+              data-route-tab={index}
+            >
+              <Icon name="mdi:web" size={14} aria-hidden="true" />
+              <span>{host}</span>
+              <span class="visually-hidden">, {branch}</span>
+              <Icon name="mdi:close" size={13} class="browser-tab-close" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <Icon name="mdi:plus" size={16} class="browser-newtab" aria-hidden="true" />
+      </div>
+      <div class="browser-bar">
+        <svg class="browser-nav" viewBox="0 0 40 16" width="40" height="16" aria-hidden="true">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M8 3 3 8l5 5M3 8h10M32 3l5 5-5 5M37 8H27"
+          ></path>
+        </svg>
+        <p class="browser-address">
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"
+            ></path>
+          </svg>
+          {lanes.map(({ index, host }) => (
+            <span
+              data-route-show={index}
+              hidden={index !== first}
+              set:html={`https://<b>${host}</b>${path}`}
+            />
+          ))}
+        </p>
+        <button
+          type="button"
+          class="browser-extension"
+          aria-expanded="false"
+          aria-controls="route-popup"
+          data-route-extension
+        >
+          <Mark size={16} />
+          {lanes.map(({ index }) => (
+            <b data-route-show={index} hidden={index !== first}>
+              <span class="visually-hidden">devlanes extension, lane </span>
+              {index}
+            </b>
+          ))}
+        </button>
+      </div>
+      <!-- The extension's popup, as its lane list draws a project: the daemon's state, then a
+           row per lane with what runs in it. Here a row switches to that lane's tab. -->
+      <div class="browser-popup" id="route-popup" hidden>
+        <p class="browser-popup-head">
+          <Mark size={18} />
+          <b>devlanes</b>
+          <span>Running</span>
+        </p>
+        <p class="browser-popup-label">myapp</p>
+        {lanes.map(({ index, branch }) => (
+          <button
+            type="button"
+            data-route-pick={index}
+            aria-current={index === first ? 'true' : 'false'}
+          >
+            <i aria-hidden="true" />
+            <b>myapp@{index}</b>
+            <span>{branch}</span>
+            <small>3 ready</small>
+          </button>
+        ))}
+      </div>
+      <div class="browser-page" role="tabpanel" id="route-page" aria-live="polite">
+        <p class="app-bar">
+          <b>myapp</b>
+          <span>Cart</span>
+          <span class="app-here">Checkout</span>
+        </p>
+        <div class="app-body">
+          <dl class="app-order">
+            <div>
+              <dt>Road atlas</dt>
+              <dd>$28.00</dd>
+            </div>
+            <div>
+              <dt>Shipping</dt>
+              <dd>$4.00</dd>
+            </div>
+            <div class="app-total">
+              <dt>Total</dt>
+              <dd>$32.00</dd>
+            </div>
+          </dl>
+          <div class="app-pay">
+            <p class="app-express" data-route-show="1" hidden={first !== 1}>
+              Express checkout
+              <small>new here</small>
+            </p>
+            <p class="app-button">Pay $32.00</p>
+          </div>
+        </div>
+        {lanes.map(({ index, branch, machine }) => (
+          <p class="app-lane" data-route-show={index} hidden={index !== first}>
+            <span>lane {index}</span>
+            <span>{branch}</span>
+            <span>running on {machine}</span>
+          </p>
+        ))}
+      </div>
+    </div>
+    <div class="route-chain">
+      <dl class="route-node">
+        <dt>devlanes on your laptop</dt>
+        <dd data-on="0 1 2">
+          <b>proxy</b>
+          <span>answers every myapp name</span>
+        </dd>
+        <dd data-on="0">
+          <b>myapp@0</b>
+          <span>main</span>
+          <code>web :{lanes[0]?.port}</code>
+        </dd>
+      </dl>
+      <p class="route-link" data-on={boxOn}>
+        <b>{release.peerToPeer ? 'peer to peer' : 'over ssh'}</b>
+        <small>paired once</small>
+      </p>
+      <dl class="route-node">
+        <dt data-on={boxOn}>devlanes on my-vps</dt>
+        {boxLanes.map(({ index, branch, port }) => (
+          <dd data-on={index}>
+            <b>myapp@{index}</b>
+            <span>{branch}</span>
+            <code>web :{port}</code>
+          </dd>
+        ))}
+      </dl>
+    </div>
+    <p class="route-caption" aria-live="polite">
+      {captions.map((caption, index) => (
+        <span data-route-show={index} hidden={index !== first}>
+          {caption}
+        </span>
+      ))}
+    </p>
+  </div>
+</Section>
+
+<script>
+  import '../scripts/route';
+</script>

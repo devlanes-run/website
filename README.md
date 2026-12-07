@@ -10,7 +10,7 @@
 
 <p align="center" title="devlanes">
   <a href="https://devlanes.run" target="_blank" rel="noopener noreferrer">
-    <img src="https://devlanes.run/assets/banner.png" alt="devlanes: Sandboxes for your agents. localhost for you." />
+    <img src="https://devlanes.run/assets/banner.png" alt="devlanes: Run your stack anywhere. Open it on localhost." />
   </a>
 </p>
 
@@ -54,6 +54,8 @@ The docs are not written here. Each build takes them from the latest release of 
 | This repository                                                   |                               | The landing page, `/lanes/`, `/remote/`, `/agents/`, the layout, the styles and the Markdown plugins the docs render with                                                 |
 
 A docs change reaches the site with the next devlanes release, and an example with the next push to the examples' `main`. Both repositories send this one a `source-release` dispatch, which rebuilds and deploys.
+
+The same release supplies `/SKILL.md` and its `/references/`. Agent setup can read those files directly or install the complete skill with `npx skills add https://devlanes.run` through `/.well-known/agent-skills/index.json`.
 
 ## Develop
 

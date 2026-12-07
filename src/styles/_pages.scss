@@ -55,7 +55,7 @@
   font-weight: 700;
 }
 
-// A box's lane mirrored to the laptop: two machines with the ssh session between them.
+// A box's lane mirrored to the laptop: two machines with the session between them.
 .diagram {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -72,7 +72,7 @@
 .diagram-node {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 2px;
   overflow: hidden;
 
   dl {
@@ -206,6 +206,78 @@
     font-size: 16px;
     line-height: 1.5;
     color: var(--muted);
+  }
+}
+
+// Why devlanes: one row per problem, the problem on the left and what a lane does about it on
+// the right, split by dashed lines like the rows of the browser extension's popup.
+.why {
+  margin: 56px 0 0;
+  background: var(--surface);
+  border-bottom: 1px dashed var(--line);
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px 56px;
+    padding: 30px 0;
+    border-top: 1px dashed var(--line);
+  }
+
+  dt {
+    font:
+      900 22px/1.2 'Overpass',
+      sans-serif;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  dd {
+    max-width: 62ch;
+    margin: 0;
+    font-size: 18px;
+    color: var(--muted);
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    color: var(--ink);
+  }
+
+  a {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration-color: var(--paint);
+    text-decoration-thickness: 2px;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration-color: var(--ink);
+    }
+  }
+}
+
+@media (max-width: tokens.$mobile-width) {
+  .why {
+    margin-top: 36px;
+
+    > div {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 24px 0;
+    }
+
+    dt {
+      font-size: 20px;
+    }
+
+    dd {
+      font-size: 17px;
+    }
+
+    a {
+      white-space: normal;
+    }
   }
 }
 
@@ -439,7 +511,7 @@
     padding: 28px;
     object-fit: contain;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 2px;
   }
 
   figcaption {
@@ -460,7 +532,7 @@
   img {
     height: auto;
     padding: 0;
-    border-radius: 12px;
+    border-radius: 2px;
   }
 }
 

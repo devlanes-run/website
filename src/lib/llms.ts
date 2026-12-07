@@ -1,6 +1,7 @@
 // Everything served to language models: the Markdown twin of each docs page, /llms.txt (the
-// index, in the sidebar's groups) and /llms-full.txt (every docs twin in the same order). The
-// twins of the other pages are converted from their HTML by integrations/markdown.mjs.
+// index, in the sidebar's groups, opening with the agent skill) and /llms-full.txt (every docs
+// twin in the same order). The twins of the other pages are converted from their HTML by
+// integrations/markdown.mjs.
 import { type CollectionEntry, getCollection } from 'astro:content';
 import { groupDocs, pagesOf } from './docs-nav.mjs';
 import { twinMarkdown } from './docs-twin.mjs';
@@ -58,11 +59,18 @@ const header = ['# devlanes', `> ${siteDescription}`];
 export async function llmsTxt(site: URL | undefined) {
   const link = (title: string, path: string, notes?: string) =>
     `- [${title.replace(/[[\]]/g, '\\$&')}](${new URL(path, site)})${notes ? `: ${notes}` : ''}`;
-  const sections = (await groupedEntries()).map(({ label, pages }) => {
+  // The agent skill opens the first group, Start: an agent that reads it first runs devlanes
+  // the way the docs expect. scripts/sync-skill.mjs publishes it.
+  const skill = link(
+    'devlanes agent skill',
+    '/SKILL.md',
+    'How a coding agent starts, stops and inspects services with devlanes, with references for setup, devlanes.yaml, migrations, boxes and troubleshooting. Install it with `npx skills add https://devlanes.run`.'
+  );
+  const sections = (await groupedEntries()).map(({ label, pages }, index) => {
     const links = pages.map(({ entry }) =>
       link(entry.data.title, `/${entry.id}.md`, entry.data.description)
     );
-    return `## ${label}\n\n${links.join('\n')}`;
+    return `## ${label}\n\n${[...(index === 0 ? [skill] : []), ...links].join('\n')}`;
   });
   // The examples: their index, then each README's twin in the index's order.
   if (examples.length) {

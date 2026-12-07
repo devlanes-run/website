@@ -1,7 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 // The landing page has two controls, the hero's and the closing's; the tests drive the first.
 const control = '#install';
+
+// The commands sit in a closed disclosure under the agent prompt.
+async function installYourself(page: Page, root = control) {
+  await page.locator(root).getByText('Install it yourself', { exact: true }).click();
+}
 
 const systems = [
   {
@@ -30,6 +35,7 @@ for (const { platform, method, shown, hidden } of systems) {
       Object.defineProperty(navigator, 'userAgentData', { value: { platform } });
     }, platform);
     await page.goto('/');
+    await installYourself(page);
     await expect(
       page.locator(control).getByRole('button', { name: platform, exact: true })
     ).toHaveAttribute('aria-pressed', 'true');
@@ -44,6 +50,7 @@ for (const { platform, method, shown, hidden } of systems) {
 
 test('switching to Windows shows the PowerShell installer', async ({ page }) => {
   await page.goto('/');
+  await installYourself(page);
   await page.locator(control).getByRole('button', { name: 'Windows', exact: true }).click();
   await expect(page.locator('#install-powershell')).toContainText(
     'irm https://devlanes.run/install.ps1 | iex'
@@ -53,9 +60,48 @@ test('switching to Windows shows the PowerShell installer', async ({ page }) => 
   await expect(page.locator('#install-brew')).toBeVisible();
 });
 
+test('copies the agent prompt, swaps it for the commands and back from the keyboard', async ({
+  page,
+  context
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const installer = page.locator(control);
+  const prompt = 'Use https://devlanes.run/SKILL.md to install devlanes and run this repo with it.';
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  // The whole prompt is one button, named by its text.
+  const copyPrompt = installer.getByRole('button', { name: `Copy prompt: ${prompt}` });
+  await expect(installer.getByRole('group', { name: 'Install method' })).toBeHidden();
+  await copyPrompt.focus();
+  await page.keyboard.press('Enter');
+  await expect(installer.getByRole('status')).toHaveText('Prompt copied.');
+  expect(await clipboard()).toBe(prompt);
+  // The bar's label copies too, and the toggle beside it does not.
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await installer.getByText('Paste into your agent', { exact: true }).click();
+  await expect.poll(clipboard).toBe(prompt);
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await installer.getByText('Install it yourself', { exact: true }).click();
+  await expect(installer.getByRole('group', { name: 'Install method' })).toBeVisible();
+  expect(await clipboard()).toBe('');
+  await installer.getByText('Back to the agent prompt', { exact: true }).click();
+  await copyPrompt.press('Tab');
+  const summary = installer.locator('summary');
+  await expect(summary).toBeFocused();
+  await expect(summary).toHaveText('Install it yourself', { useInnerText: true });
+  await page.keyboard.press('Enter');
+  await expect(installer.getByRole('group', { name: 'Install method' })).toBeVisible();
+  await expect(copyPrompt).toBeHidden();
+  await expect(summary).toHaveText('Back to the agent prompt', { useInnerText: true });
+  await page.keyboard.press('Enter');
+  await expect(copyPrompt).toBeVisible();
+  await expect(installer.getByRole('group', { name: 'Install method' })).toBeHidden();
+});
+
 test('switches install methods and copies only the selected command', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
+  await installYourself(page);
   // Playwright's desktop Chrome profile reports Windows, so pick a system explicitly.
   await page.locator(control).getByRole('button', { name: 'Linux', exact: true }).click();
   await page.locator(control).getByRole('button', { name: 'npm', exact: true }).click();
@@ -75,9 +121,9 @@ test('switches install methods and copies only the selected command', async ({ p
     'cargo binstall --git https://github.com/devlanes-run/devlanes devlanes'
   );
   await expect(page.locator('#install-npm')).toBeHidden();
-  // Phones hide the hero's control and keep the one at the end of the page.
+  // The control at the end of the page shows its commands at once, keeps its own selection and
+  // fits a phone.
   await page.setViewportSize({ width: 375, height: 812 });
-  await expect(page.locator(control)).toBeHidden();
   const closing = page.locator('#install-again');
   await closing.getByRole('button', { name: 'Linux', exact: true }).click();
   await closing.getByRole('button', { name: 'Shell script', exact: true }).click();

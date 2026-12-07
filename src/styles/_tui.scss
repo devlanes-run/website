@@ -82,8 +82,8 @@
   pointer-events: none;
 
   span {
-    padding: 12px 20px;
-    border-radius: 999px;
+    padding: 11px 16px;
+    border-radius: 3px;
     background: var(--paint);
     color: #0d0c0a;
     font:
@@ -116,8 +116,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: 6px 10px;
+  border-radius: 3px;
   background: rgba(111, 207, 138, 0.14);
   color: #91e0a6;
   font:

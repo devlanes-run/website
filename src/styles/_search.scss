@@ -1,0 +1,30 @@
+@use 'starlight';
+
+// Starlight's search on the pages outside the docs, which load none of Starlight's stylesheet:
+// its colours, the sizes it reads, and the two utility classes its dialog uses.
+site-search {
+  @include starlight.light;
+
+  --sl-color-backdrop-overlay: hsla(225, 9%, 36%, 0.66);
+  --sl-shadow-lg: 0 16px 32px -16px rgba(0, 0, 0, 0.35);
+  --sl-text-2xs: 12px;
+  --sl-text-sm: 14px;
+  --sl-text-xl: 20px;
+  --__sl-font: 'Overpass', sans-serif;
+
+  .sl-flex {
+    display: flex;
+  }
+
+  @media (min-width: 50rem) {
+    .md\:sl-hidden {
+      display: none;
+    }
+  }
+}
+
+[data-theme='dark'] site-search {
+  @include starlight.dark;
+
+  --sl-color-backdrop-overlay: hsla(223, 13%, 10%, 0.66);
+}

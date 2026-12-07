@@ -20,7 +20,7 @@
   text-align: center;
   padding: 15px 20px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 3px;
   background: var(--surface);
   font:
     600 14px/1 'Overpass',
@@ -46,55 +46,9 @@
   }
 }
 
-// The first fold under the sign: three terminals in a row, one per worktree. The lines never
-// wrap, so a URL is never broken in two; a narrow window scrolls instead.
-.parallel-terminals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-
-  .terminal-content {
-    padding: 18px 20px;
-  }
-
-  pre {
-    white-space: pre;
-    overflow-x: auto;
-  }
-}
-
-// Two across once three no longer fit, the remote one centred on its own row.
-@media (max-width: 1120px) {
-  .parallel-terminals {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    > :last-child {
-      grid-column: 1 / -1;
-      justify-self: center;
-      width: calc(50% - 11px);
-    }
-  }
-}
-
-.parallel-copy {
-  max-width: 640px;
-  margin: 0 auto 28px;
-  padding: 36px 16px;
-  @include soft-surface;
-  text-align: center;
-
-  h2 {
-    margin-bottom: 14px;
-  }
-
-  p {
-    margin: 0;
-    color: var(--muted);
-  }
-
-  strong {
-    color: var(--ink);
-  }
+// The first fold follows the sign's fade directly. Its picture is in _figures.scss.
+#checkout.fold {
+  margin-top: 24px;
 }
 
 // Folds: copy beside a visual, each roughly a screen tall.
@@ -291,18 +245,6 @@
   }
 }
 
-.closing-facts {
-  max-width: 62ch;
-  margin: 40px auto 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--muted);
-
-  p {
-    margin: 0 0 12px;
-  }
-}
-
 @media (max-width: tokens.$tablet-width) {
   .fold {
     gap: 40px;
@@ -317,33 +259,22 @@
     margin-top: 96px;
   }
 
-  // One window tall, swiped sideways: three stacked windows would push the next idea more
-  // than a screen down. The peeking edge of the next window says there are more.
-  .parallel-terminals {
-    display: flex;
-    gap: 12px;
-    margin: 0 -20px;
-    padding: 0 20px 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-
-    > .terminal {
-      flex: 0 0 88%;
-      scroll-snap-align: start;
-    }
-
-    .terminal-content {
-      padding: 14px 16px;
-    }
-  }
-
   .fold-reverse .fold-copy {
     order: 0;
   }
 
   .fold-copy p {
     font-size: 17px;
+  }
+
+  // The landing page's terminals: a smaller cell and padding, so their lines fit a phone and
+  // the few that do not wrap instead of scrolling.
+  #lanes .terminal {
+    font-size: 11.5px;
+
+    .terminal-content {
+      padding: 14px 14px;
+    }
   }
 
   .open-source {

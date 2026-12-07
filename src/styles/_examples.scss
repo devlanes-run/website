@@ -75,7 +75,7 @@ $tint: color-mix(in srgb, var(--ink) 7%, var(--surface));
   margin-right: auto;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface);
   color: var(--muted);
   cursor: text;
@@ -299,7 +299,7 @@ $tint: color-mix(in srgb, var(--ink) 7%, var(--surface));
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 10px;
+  border-radius: 2px;
   background: $tint;
 }
 

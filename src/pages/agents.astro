@@ -4,107 +4,172 @@ import Section from '../components/Section.astro';
 import Terminal from '../components/Terminal.astro';
 import PageHead from '../components/pages/PageHead.astro';
 import PageFoot from '../components/pages/PageFoot.astro';
-import McpChat from '../components/McpChat.astro';
+import { Icon } from 'astro-icon/components';
+import AgentChat from '../components/AgentChat.astro';
+import { text } from '../lib/mcp-fixture';
 
 const docs = [
-  { href: '/docs/learn/coding-agents/', label: 'Coding agents, step by step' },
-  { href: '/docs/how-to/agents/set-up/', label: 'Set up your agent' },
+  { href: '/docs/learn/coding-agents/', label: 'A coding agent runs the lane' },
+  { href: '/docs/how-to/agents/set-up/', label: 'Set up a coding agent' },
+  { href: '/docs/how-to/agents/sandboxes/', label: 'Use devlanes from an agent sandbox' },
   {
     href: 'https://github.com/devlanes-run/devlanes/blob/main/skills/devlanes/SKILL.md',
     label: 'The devlanes skill on GitHub'
   },
   { href: '/docs/reference/mcp-tools/', label: 'MCP tools' },
-  { href: '/docs/reference/cli/', label: 'CLI reference' },
   { href: '/docs/concepts/security/', label: 'Security' }
 ];
 ---
 
 <SiteLayout
   title="Coding agents"
-  description="A coding agent starts a lane for its branch with the same devlanes commands you use. The daemon owns the processes, so the agent's shell can end and nothing dies, and devlanes mcp gives chat hosts the same commands as tools."
+  description="A coding agent starts its branch's lane with the same devlanes commands you use and hands you a URL that works. The daemon owns the processes, so the agent's shell can end and nothing dies. Agents with a shell use the devlanes skill, and hosts without one use devlanes mcp."
   path="/agents/"
   current="agents"
 >
-  <PageHead title="Give your agent a lane.">
+  <PageHead title="Your agent hands you a URL that works, and stops only what it started.">
     <p>
-      An agent that runs <code>pnpm dev &amp;</code> loses the PID, the logs, and the port the
-      moment a second agent does the same on the same machine. With devlanes it starts a lane, gets
-      a URL to hand you, and the daemon takes care of the rest.
+      An agent that runs <code>pnpm dev &amp;</code> loses the process, its logs and its port as
+      soon as a second agent does the same on the same machine. With devlanes it starts its
+      worktree's lane through the daemon, reads the logs when something fails and stops its own
+      units when it is done. Your lanes keep running.
     </p>
   </PageHead>
 
-  <Section id="daemon" title="No lost PIDs, no port fights, no RAM eaten overnight.">
+  <Section id="daemon" title="A daemon owns the processes, so the agent's shell can end.">
     <p>
-      Two agents on one machine both run the dev server in the background: the second one fails on
-      port 3000 and never reads the log that says so. With devlanes each worktree is its own lane,
-      the daemon owns the processes, and the agent's shell can end without anything dying. An hour
-      later the lane is still there in your own status, with what it costs.
+      Each worktree is its own lane with its own ports, so two agents on one machine never fight
+      over port 3000. The daemon keeps the services and their logs after the agent's shell command
+      returns, and an hour later the lane is still in your own <code>devlanes status</code>, with
+      what it costs.
     </p>
     <p>
-      The daemon records what each agent session started, so the agent keeps track of nothing:{' '}
-      <code>devlanes stop --mine</code> stops only its own units, across every lane, and leaves
-      yours alone.
+      The daemon records what each agent session started. <code>devlanes stop --mine</code> stops
+      only those units, in every lane, and leaves yours alone.
     </p>
-    <Terminal slot="visual" title="agent session · ~/dev/myapp-perf" class="terminal-chat">
-      <pre class="terminal-content terminal-wrap"><span class="who">you</span>    start the stack and give me the URL
+    <AgentChat
+      slot="visual"
+      title="Speed up the product list"
+      folder="myapp-perf"
+      label="A coding agent's session in the myapp-perf worktree. Asked to start the branch, the agent runs devlanes start and answers with https://myapp3.localhost. Asked to stop, it runs devlanes stop --mine, which stops the three services it started."
+    >
+      <p class="agent-chat-you">start this branch and give me the URL</p>
+      <p class="agent-chat-ran">
+        Ran <code>devlanes start</code>
+        <Icon name="mdi:chevron-down" size={15} />
+      </p>
+      <pre class="agent-chat-output">myapp@3 (agent/perf): 3/3 ready
+ready api http://127.0.0.1:20030 <span class="url">https://api.myapp3.localhost</span>
+ready web http://127.0.0.1:20031 <span class="url">https://myapp3.localhost</span>
+ready worker http://127.0.0.1:20032</pre>
+      <p>agent/perf is up on lane 3. Open https://myapp3.localhost.</p>
+      <p class="agent-chat-you">done, stop what you started</p>
+      <p class="agent-chat-ran">
+        Ran <code>devlanes stop --mine</code>
+        <Icon name="mdi:chevron-down" size={15} />
+      </p>
+      <pre class="agent-chat-output">stopped myapp@3:api
+stopped myapp@3:web
+stopped myapp@3:worker</pre>
+      <p>Stopped the three services this session started.</p>
+    </AgentChat>
+  </Section>
 
-<span class="who">agent</span>  <span class="command">devlanes start</span>
-       myapp@3 (agent/perf): 3/3 ready
-       <span class="success">ready</span> api    http://127.0.0.1:20030  <span class="url">https://api.myapp3.localhost</span>
-       <span class="success">ready</span> web    http://127.0.0.1:20031  <span class="url">https://myapp3.localhost</span>
-       <span class="success">ready</span> worker http://127.0.0.1:20032
-
-<span class="who">agent</span>  Your main branch was already running on lane 0, so this
-       went up on lane 3: <span class="url">https://myapp3.localhost</span>
-
-<span class="who">you</span>    done, shut it down
-
-<span class="who">agent</span>  <span class="command">devlanes stop --mine</span>
-       stopped myapp@3:api
-       stopped myapp@3:web
-       stopped myapp@3:worker</pre>
+  <Section id="skill" title="Agents with a shell learn the commands from the skill." reverse>
+    <p>
+      Claude Code, Codex, OpenCode and other terminal agents run the devlanes CLI in their own
+      shell. The skill tells them to start every long-running command through devlanes and never
+      with <code>&amp;</code> or <code>nohup</code>: services from <code>devlanes.yaml</code> with{' '}
+      <code>devlanes start</code>, anything else with <code>devlanes exec</code>.
+    </p>
+    <p>
+      Commands that end by themselves, such as builds, tests and git, still run in the agent's
+      shell. devlanes notices when an agent runs it and answers in a shorter format meant for
+      agents.
+    </p>
+    <Terminal slot="visual" title="install the skill">
+      <pre class="terminal-content terminal-scroll"><span class="command">$ npx skills add https://devlanes.run</span></pre>
     </Terminal>
   </Section>
 
-  <Section id="mcp" title="Start the lane from a chat. The card has its URLs and buttons." reverse>
+  <Section id="mcp" title="Hosts without a shell get MCP tools and a card in the chat.">
     <p>
-      <code>devlanes mcp</code> serves the same commands as MCP tools, for hosts without a shell and
-      sandboxes whose shell cannot reach the daemon. Cursor, Copilot in VS Code and Goose draw the
-      result as a card; terminal agents get the same text.
+      <code>devlanes mcp</code> serves the same commands as MCP tools, for hosts with no shell and
+      for sandboxes whose shell cannot reach the daemon. Hosts that support MCP Apps, such as Claude
+      Desktop, VS Code, Cursor and Goose, draw the result as a card with the lane's URLs and
+      buttons. Other hosts get the same text.
     </p>
     <p>
-      Agents with a shell use the devlanes skill instead, installed with{' '}
-      <code>npx skills add devlanes-run/devlanes --skill devlanes</code>. It tells the agent never
-      to background a dev server with <code>&amp;</code>: anything not in <code>devlanes.yaml</code>{' '}
-      runs through <code>devlanes exec</code>, so the daemon keeps its logs.
+      An agent whose shell already runs devlanes gains nothing from the MCP server, unless you want
+      the cards. Add <code>--read-only</code> to give it status, logs and errors only.
     </p>
-    <McpChat slot="visual" />
+    <div slot="visual" class="terminal-stack">
+      <Terminal title="register the MCP server, Claude Code">
+        <pre class="terminal-content terminal-scroll"><span class="command">$ claude mcp add --scope user devlanes -- devlanes mcp</span></pre>
+      </Terminal>
+      <!-- The card in this chat is the one devlanes serves, on made-up data. -->
+      <AgentChat title="Start the checkout branch" folder="myapp-checkout">
+        <p class="agent-chat-you">start the checkout branch</p>
+        <p class="agent-chat-ran">
+          Called <code>start</code> from devlanes
+          <Icon name="mdi:chevron-down" size={15} aria-hidden="true" />
+        </p>
+        <div class="agent-chat-card" data-mcp-card="/mcp-card/lane.html">
+          <pre class="agent-chat-output">{text}</pre>
+          <iframe title="The devlanes card for lane myapp@1" sandbox="allow-scripts"></iframe>
+        </div>
+        <p>feat/checkout is up on lane 1, and main keeps running on lane 0.</p>
+      </AgentChat>
+    </div>
   </Section>
 
-  <Section id="tests" title="Tests run against the lane, then it is put back.">
+  <Section id="tests" title="Tests run against the lane, then it is put back." reverse>
     <p>
-      One command starts the lane, runs the tests with the lane's URLs in their environment, stops
-      what it started and exits with the tests' code. The same line runs in CI.
+      One command starts the lane if it is stopped, runs the tests with the lane's URLs in their
+      environment, stops what it started and exits with the tests' code. The same line runs in CI.
     </p>
-    <Terminal slot="visual" title="agent session · ~/dev/myapp-perf">
-      <pre class="terminal-content"><span class="dim">agent&gt;</span> devlanes with -- pnpm test:e2e
-myapp@3 (agent/perf): 3/3 ready
-  42 passed (38.2s)</pre>
-    </Terminal>
+    <AgentChat
+      slot="visual"
+      title="Speed up the product list"
+      folder="myapp-perf"
+      label="The same session. Asked to run the end-to-end tests, the agent runs devlanes with -- pnpm test:e2e, and 42 tests pass."
+    >
+      <p class="agent-chat-you">run the e2e tests against this branch</p>
+      <p class="agent-chat-ran">
+        Ran <code>devlanes with -- pnpm test:e2e</code>
+        <Icon name="mdi:chevron-down" size={15} />
+      </p>
+      <pre class="agent-chat-output">  42 passed (38.2s)</pre>
+      <p>All 42 tests pass against lane 3.</p>
+    </AgentChat>
   </Section>
 
-  <Section id="remote" title="An agent on a VPS. The URL it prints there opens here." reverse>
+  <Section id="remote" title="An agent on a box. The URL it prints there opens here.">
     <p>
       Lanes are not a sandbox: every process runs as you. For an agent you want contained, give it a
-      VPS, a container or a codespace, run devlanes there, and connect to it from your laptop. The
-      hostname the agent prints is the one you open, with your own certificate.
+      VPS, a container or a codespace, run devlanes there and <a href="/remote/">connect to it</a>{' '}
+      from your laptop. The URL the agent prints on the box opens in your browser, with your own
+      certificate.
     </p>
-    <Terminal slot="visual" title="on my-vps">
-      <pre class="terminal-content"><span class="command">$ devlanes url print web</span>
-<span class="url">https://myapp3.localhost</span>
-on laptop: <span class="url">https://myapp3.localhost</span></pre>
-    </Terminal>
+    <AgentChat
+      slot="visual"
+      title="Speed up the product list"
+      folder="my-vps:myapp-perf"
+      label="An agent's session on my-vps. Asked for the URL of the web app, the agent runs devlanes url print web and answers with https://myapp3.localhost."
+    >
+      <p class="agent-chat-you">what is the URL of the web app?</p>
+      <p class="agent-chat-ran">
+        Ran <code>devlanes url print web</code>
+        <Icon name="mdi:chevron-down" size={15} />
+      </p>
+      <pre class="agent-chat-output"><span class="url">https://myapp3.localhost</span></pre>
+      <p>The web app is at https://myapp3.localhost.</p>
+    </AgentChat>
   </Section>
 
   <PageFoot links={docs} />
 </SiteLayout>
+
+<script>
+  import '../scripts/mcp-card';
+</script>

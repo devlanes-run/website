@@ -8,6 +8,7 @@ import icon from 'astro-icon';
 import { pluginConfigDocs } from './integrations/config-docs.mjs';
 import { pluginConsole } from './integrations/console-blocks.mjs';
 import directives from './integrations/directives.mjs';
+import { pluginFileIcons } from './integrations/file-icons.mjs';
 import markdown from './integrations/markdown.mjs';
 import { historyDates, importedNav, importedPages } from './scripts/sync-docs.mjs';
 import { groupDocs, isGroup } from './src/lib/docs-nav.mjs';
@@ -96,12 +97,24 @@ export default defineConfig({
           'weather-sunny',
           'weather-night',
           'content-copy',
+          'check',
           'language-markdown-outline',
           'open-in-new',
           'apple',
           'linux',
           'microsoft-windows',
           'magnify',
+          'star-outline',
+          // The agent session on the landing page.
+          'laptop',
+          'console-line',
+          'play-outline',
+          'dots-vertical',
+          'close',
+          'chevron-down',
+          // The browser of the first fold.
+          'web',
+          'plus',
           ...(examplesIcons.mdi ?? [])
         ],
         'simple-icons': examplesIcons['simple-icons'] ?? [],
@@ -138,9 +151,11 @@ export default defineConfig({
       expressiveCode: {
         themes: ['github-dark-default'],
         useStarlightDarkModeSwitch: false,
-        plugins: [pluginConfigDocs(), pluginConsole()],
+        plugins: [pluginConfigDocs(), pluginConsole(), pluginFileIcons()],
+        // The docs fence what a person pastes into an agent as `prompt`, which is plain text.
+        shiki: { langAlias: { prompt: 'txt' } },
         styleOverrides: {
-          borderRadius: '12px',
+          borderRadius: '2px',
           borderWidth: '1px',
           borderColor: 'rgba(255, 255, 255, 0.09)',
           codeFontFamily: "'JetBrains Mono', monospace",
@@ -159,13 +174,17 @@ export default defineConfig({
             // The frame itself has no background, so the bars are the landing terminal's
             // rgba(255,255,255,.035) over #1a1917 flattened to a solid colour.
             editorTabBarBackground: '#22211f',
-            editorTabBarBorderColor: 'transparent',
+            // The same border as a terminal's title bar, so a file and a terminal are both
+            // windows: without it the bar has the page's own colour and the name floats.
+            editorTabBarBorderColor: 'rgba(255, 255, 255, 0.09)',
             editorTabBarBorderBottomColor: 'rgba(255, 255, 255, 0.07)',
             editorActiveTabBackground: 'transparent',
             editorActiveTabBorderColor: 'transparent',
             editorActiveTabForeground: '#a9a396',
+            // The line under a file's name. The devlanes files draw theirs in paint.
+            editorActiveTabIndicatorHeight: '2px',
             editorActiveTabIndicatorTopColor: 'transparent',
-            editorActiveTabIndicatorBottomColor: 'transparent',
+            editorActiveTabIndicatorBottomColor: 'rgba(255, 255, 255, 0.3)',
             terminalBackground: '#1a1917',
             terminalTitlebarBackground: '#22211f',
             terminalTitlebarBorderBottomColor: 'rgba(255, 255, 255, 0.07)',
@@ -198,8 +217,9 @@ export default defineConfig({
       JavaScript: true,
       SVG: true,
       HTML: true,
-      // The store wants 24-bit PNGs, and the image pass would turn them into palette PNGs.
-      Exclude: ['chrome-web-store']
+      // The store wants 24-bit PNGs, and the image pass would turn them into palette PNGs. The
+      // MCP card allows its inline script and styles by their hashes, so it must stay as built.
+      Exclude: ['chrome-web-store', 'mcp-card']
     })
   ]
 });

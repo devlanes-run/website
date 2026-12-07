@@ -206,7 +206,7 @@ const styles = `
   max-width: min(460px, calc(100vw - 16px));
   padding: 12px 14px 11px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
+  border-radius: 2px;
   background: #22211f;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   color: #d9d6cd;
@@ -233,7 +233,7 @@ const styles = `
   p code {
     white-space: nowrap;
     padding: 1px 5px;
-    border-radius: 4px;
+    border-radius: 2px;
     background: rgba(255, 255, 255, 0.07);
     color: #e8e6df;
     font: 12.5px 'JetBrains Mono', monospace;

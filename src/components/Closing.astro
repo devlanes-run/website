@@ -7,15 +7,8 @@ import Mark from './Mark.astro';
   <Mark size={48} />
   <h2 id="closing-title">Run your first lane</h2>
   <p>
-    Install devlanes, describe your stack in a <code>devlanes.yaml</code> at the root of the
-    repository, run <code>devlanes start</code>.
+    Your coding agent installs devlanes, writes a <code>devlanes.yaml</code> from the commands your
+    repository already uses and starts the lane.
   </p>
-  <Install id="install-again" />
-  <div class="closing-facts">
-    <p>
-      devlanes is in beta. Presets cover Vite, Next, Wrangler and Tauri; Compose files and plain
-      containers work as infra. Lanes keep ports, hostnames and data apart; they are not a sandbox,
-      every process runs as you. A remote connection never runs commands on the other machine.
-    </p>
-  </div>
+  <Install id="install-again" both />
 </section>

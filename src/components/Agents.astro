@@ -1,37 +1,47 @@
 ---
+import { Icon } from 'astro-icon/components';
+import AgentChat from './AgentChat.astro';
 import Section from './Section.astro';
-import Terminal from './Terminal.astro';
 ---
 
 <Section
   id="agents"
-  title="Your agent tails the server you started in another terminal."
+  title="What your agent starts keeps running after its shell exits."
   more={{ href: '/agents/', label: 'More about agents' }}
 >
   <p>
-    The daemon owns the processes, so the agent's shell reaches the stack you started in yours: it
-    tails the logs and restarts a service. On its own branch it gets its own lane, and its shell can
-    end without the stack dying.
+    A daemon owns the processes, so a dev server the agent starts keeps running and keeps its logs
+    when the agent's command returns. The next session reads the logs, restarts one service and runs
+    the tests against the lane.
   </p>
-  <Terminal slot="visual" title="agent session">
-    <div class="chat">
-      <p class="chat-you">checkout 500s on my lane 1, see what the api says</p>
-      <div class="chat-agent">
-        <pre><span class="command">devlanes logs myapp@1:api --tail 100</span>
-<span class="failure">TypeError: Cannot read properties of undefined (reading 'id')</span>
-    at createOrder (src/checkout/order.ts:48:31)
-    at POST /checkout (src/routes/checkout.ts:19:5)</pre>
-        <p>
-          Guest checkout has no <code>cart.customer</code>, and <code>order.ts:48</code> reads{' '}
-          <code>.id</code> off it. Added the guard, restarting api.
-        </p>
-        <pre><span class="dim">edited src/checkout/order.ts</span>
-<span class="command">devlanes restart myapp@1:api</span>
-<span class="success">ready</span> api  <span class="url">https://api.myapp1.localhost</span></pre>
-        <p>
-          Checkout answers again on <span class="url">https://myapp1.localhost</span>.
-        </p>
-      </div>
-    </div>
-  </Terminal>
+  <p>
+    The <a href="/docs/how-to/agents/set-up/">devlanes skill</a> teaches an agent the commands. When
+    it is done, it stops what its own session started and leaves your services alone.
+  </p>
+  <AgentChat
+    slot="visual"
+    title="Start the checkout branch"
+    folder="myapp-checkout"
+    label="A coding agent's session on my-vps. Asked to start the checkout branch, the agent runs devlanes start and answers with https://myapp1.localhost. Asked to stop, it runs devlanes stop --mine, which stops the three services it started."
+  >
+    <p class="agent-chat-you">start the checkout branch and give me the URL</p>
+    <p class="agent-chat-ran">
+      Ran <code>devlanes start</code>
+      <Icon name="mdi:chevron-down" size={15} />
+    </p>
+    <pre class="agent-chat-output">myapp@1 (feat/checkout): 3/3 ready
+ready api http://127.0.0.1:28010 <span class="url">https://api.myapp1.localhost</span>
+ready web http://127.0.0.1:28011 <span class="url">https://myapp1.localhost</span>
+ready worker http://127.0.0.1:28012</pre>
+    <p>feat/checkout is up on lane 1. Open https://myapp1.localhost.</p>
+    <p class="agent-chat-you">done, stop what you started</p>
+    <p class="agent-chat-ran">
+      Ran <code>devlanes stop --mine</code>
+      <Icon name="mdi:chevron-down" size={15} />
+    </p>
+    <pre class="agent-chat-output">stopped myapp@1:api
+stopped myapp@1:web
+stopped myapp@1:worker</pre>
+    <p>Stopped the three services this session started.</p>
+  </AgentChat>
 </Section>

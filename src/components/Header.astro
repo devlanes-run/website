@@ -1,12 +1,29 @@
 ---
+import Search from '@astrojs/starlight/components/Search.astro';
 import { Icon } from 'astro-icon/components';
+import { starCount } from '../lib/repo';
 import Mark from './Mark.astro';
 
 interface Props {
-  current?: 'docs' | 'lanes' | 'remote' | 'agents' | 'examples';
+  current?: 'docs' | 'why' | 'lanes' | 'remote' | 'agents' | 'examples';
 }
 const { current } = Astro.props;
 const page = (name: Props['current']) => (current === name ? 'page' : undefined);
+
+// The Product menu: the pages that say what devlanes is, each with a line on what it covers.
+const product = [
+  { name: 'why', href: '/why/', label: 'Why devlanes', text: 'The problems a lane solves' },
+  { name: 'lanes', href: '/lanes/', label: 'Lanes', text: 'A dev stack for each worktree' },
+  { name: 'remote', href: '/remote/', label: 'Remote', text: 'A branch on another machine' },
+  { name: 'agents', href: '/agents/', label: 'Agents', text: 'Servers that outlive its shell' },
+  {
+    name: undefined,
+    href: '/docs/how-to/use-the-browser-extension/',
+    label: 'Browser extension',
+    text: 'Switch lanes and fill test logins'
+  }
+] as const;
+const inProduct = product.some(({ name }) => name !== undefined && name === current);
 ---
 
 <header class="site-header">
@@ -15,34 +32,46 @@ const page = (name: Props['current']) => (current === name ? 'page' : undefined)
     devlanes
   </a>
   <nav aria-label="Main navigation">
-    <a href="/lanes/" aria-current={page('lanes')}>
-      Lanes
-    </a>
-    <a href="/remote/" aria-current={page('remote')}>
-      Remote
-    </a>
-    <a href="/agents/" aria-current={page('agents')}>
-      Agents
-    </a>
+    <!-- A native disclosure, so the menu opens without JavaScript and from the keyboard. -->
+    <details class="nav-menu" data-nav-menu>
+      <summary data-current={inProduct ? '' : undefined}>Product</summary>
+      <ul>
+        {product.map(({ name, href, label, text }) => (
+          <li>
+            <a href={href} aria-current={name ? page(name) : undefined}>
+              <b>{label}</b>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
     <a href="/examples/" aria-current={page('examples')}>
       Examples
     </a>
     <a href="/docs/" aria-current={page('docs')}>
       Docs
     </a>
+  </nav>
+  <!-- Starlight's search of the docs and the examples, on every page of the site. -->
+  <Search class="site-search" />
+  <div class="preferences">
     <a
       class="github-link"
-      aria-label="GitHub"
+      aria-label={starCount ? `GitHub, ${starCount} stars` : 'GitHub'}
       href="https://github.com/devlanes-run/devlanes"
       target="_blank"
       rel="noopener noreferrer"
     >
       <Icon name="mdi:github" size={18} aria-hidden="true" />
       <span class="github-label">GitHub</span>
+      {starCount && (
+        <span class="github-stars" aria-hidden="true">
+          <Icon name="mdi:star-outline" size={14} />
+          {starCount}
+        </span>
+      )}
     </a>
-  </nav>
-  <div class="preferences">
-    <slot name="search" />
     <button
       id="theme"
       type="button"
@@ -58,4 +87,5 @@ const page = (name: Props['current']) => (current === name ? 'page' : undefined)
 
 <script>
   import '../scripts/theme';
+  import '../scripts/nav-menu';
 </script>

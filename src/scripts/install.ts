@@ -40,18 +40,57 @@ for (const installer of document.querySelectorAll<HTMLElement>('.install')) {
     });
   for (const button of methods)
     button.addEventListener('click', () => selectMethod(button.dataset.method ?? 'npm'));
+  // The status line is for screen readers; the button shows the result itself for a moment.
+  async function copy(button: HTMLButtonElement, code: HTMLElement, done: () => void) {
+    try {
+      await navigator.clipboard.writeText(code.textContent ?? '');
+      if (status) status.textContent = button.dataset.copied ?? 'Copied.';
+      done();
+    } catch {
+      getSelection()?.selectAllChildren(code);
+      if (status) status.textContent = 'The text is selected; copy it with your keyboard.';
+    }
+  }
+
   for (const button of installer.querySelectorAll<HTMLButtonElement>('.install-copy')) {
+    const code = button.closest('.install-command')?.querySelector('code');
+    if (!code) continue;
     button.hidden = false;
-    button.addEventListener('click', async () => {
-      const command = button.closest('.install-command')?.querySelector('code')?.textContent;
-      if (!command) return;
-      try {
-        await navigator.clipboard.writeText(command);
-        if (status) status.textContent = 'Command copied.';
-      } catch {
-        if (status) status.textContent = 'Select the command to copy it.';
-      }
-    });
+    let reset: number | undefined;
+    button.addEventListener('click', () =>
+      copy(button, code, () => {
+        button.textContent = 'Copied';
+        clearTimeout(reset);
+        reset = window.setTimeout(() => (button.textContent = 'Copy'), 2000);
+      })
+    );
+  }
+
+  // The prompt becomes one native button: its text, then the copy icon.
+  const surface = installer.querySelector<HTMLElement>('.install-surface');
+  const prompt = surface?.querySelector('code');
+  if (surface && prompt) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = surface.className;
+    button.dataset.copied = 'Prompt copied.';
+    const name = document.createElement('span');
+    name.className = 'install-visually-hidden';
+    name.textContent = 'Copy prompt: ';
+    button.append(name, ...surface.childNodes);
+    surface.replaceWith(button);
+    const hint = button.querySelector<HTMLElement>('.install-copy-hint');
+    if (hint) hint.hidden = false;
+    let reset: number | undefined;
+    button.addEventListener('click', () =>
+      copy(button, prompt, () => {
+        button.dataset.state = 'copied';
+        clearTimeout(reset);
+        reset = window.setTimeout(() => delete button.dataset.state, 2000);
+      })
+    );
+    // The bar's label copies too; the manual toggle beside it does not.
+    installer.querySelector('.install-bar')?.addEventListener('click', () => button.click());
   }
   showMethods();
   installer.dataset.enhanced = 'true';
