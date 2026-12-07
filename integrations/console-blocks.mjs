@@ -14,6 +14,46 @@ class PromptAnnotation extends ExpressiveCodeAnnotation {
   }
 }
 
+/** A part of a command drawn in its own colour: a flag, a string, an operator or a comment. */
+class TokenAnnotation extends ExpressiveCodeAnnotation {
+  constructor({ kind, ...options }) {
+    super(options);
+    this.kind = kind;
+  }
+
+  render({ nodesToTransform }) {
+    return nodesToTransform.map((node) => h('span', { className: `dl-${this.kind}` }, node));
+  }
+}
+
+// In this order: a quoted string may hold what looks like a flag or an operator.
+const tokens = [
+  ['string', /"(?:[^"\\]|\\.)*"|'[^']*'/y],
+  ['comment', /(?<=^|\s)#.*$/y],
+  ['flag', /(?<=^|\s)--?[A-Za-z][\w-]*/y],
+  ['op', /\|\||&&|[|;<>]|>>|\\$/y]
+];
+
+/** The coloured parts of a command line, as [kind, start, end] from column `from` on. */
+export function commandTokens(line, from = 0) {
+  const found = [];
+  let index = from;
+  while (index < line.length) {
+    let matched = false;
+    for (const [kind, pattern] of tokens) {
+      pattern.lastIndex = index;
+      const match = pattern.exec(line);
+      if (!match) continue;
+      found.push([kind, index, index + match[0].length]);
+      index += match[0].length;
+      matched = true;
+      break;
+    }
+    if (!matched) index += 1;
+  }
+  return found;
+}
+
 /** Which lines are commands, and the text the copy button takes. */
 export function parseConsole(code) {
   const lines = code.split('\n');
@@ -52,13 +92,19 @@ export function pluginConsole() {
         if (!parsed.has(codeBlock)) return;
         const result = parseConsole(codeBlock.code);
         parsed.set(codeBlock, result);
-        result.kinds.forEach(({ prompt: length }, index) => {
-          if (!length) return;
-          codeBlock
-            .getLine(index)
-            ?.addAnnotation(
+        result.kinds.forEach(({ command, prompt: length }, index) => {
+          const line = codeBlock.getLine(index);
+          if (!line || !command) return;
+          if (length) {
+            line.addAnnotation(
               new PromptAnnotation({ inlineRange: { columnStart: 0, columnEnd: length } })
             );
+          }
+          for (const [kind, columnStart, columnEnd] of commandTokens(line.text, length)) {
+            line.addAnnotation(
+              new TokenAnnotation({ kind, inlineRange: { columnStart, columnEnd } })
+            );
+          }
         });
       },
       postprocessRenderedLine({ codeBlock, lineIndex, renderData }) {
@@ -112,10 +158,25 @@ const styles = `
     color: inherit;
   }
 
-  .dl-prompt {
+  .ec-line .code .dl-prompt {
     color: #a39e91;
     font-weight: 400;
     user-select: none;
+  }
+
+  /* The command itself stays bold and bright; its flags, strings and operators take a colour. */
+  .ec-line .code .dl-flag {
+    color: #e5c66b;
+  }
+
+  .ec-line .code .dl-string {
+    color: #a8cc8c;
+  }
+
+  .ec-line .code .dl-op,
+  .ec-line .code .dl-comment {
+    color: #a39e91;
+    font-weight: 400;
   }
 
   .header .title {

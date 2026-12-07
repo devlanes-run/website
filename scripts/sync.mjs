@@ -1,5 +1,5 @@
-// Brings published content from source repositories into the build: docs, JSON Schemas, the
-// installer and release assets all come from the same release tag.
+// Brings published content from source repositories into the build: docs, the agent skill, JSON
+// Schemas, the installer and release assets all come from the same release tag.
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -10,6 +10,8 @@ import { gunzipSync } from 'node:zlib';
 import { configReference } from '../integrations/config-reference.mjs';
 import { historyDates, importDocs } from './sync-docs.mjs';
 import { syncExamples } from './sync-examples.mjs';
+import { syncRepo } from './sync-repo.mjs';
+import { publishSkill, skillVersion } from './sync-skill.mjs';
 
 const run = promisify(execFile);
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -23,6 +25,8 @@ export const sources = [
     refEnv: 'DEVLANES_REF',
     dirEnv: 'DEVLANES_DIR',
     docs: { path: 'docs', target: 'docs' },
+    // The agent skill, published at /SKILL.md and through /.well-known/agent-skills/.
+    skill: 'skills/devlanes',
     // The config reference, built from the schemas below once they are in public/v1/.
     generate: async (root) => {
       const read = async (name) => JSON.parse(await readFile(join(publicDir, 'v1', name), 'utf8'));
@@ -46,7 +50,10 @@ export const sources = [
       ['crates/config/user-schema.json', 'v1/user-schema.json'],
       ['install.sh', 'install.sh'],
       // Optional until a release includes it: 0.3.0 and earlier have no Windows installer.
-      ['install.ps1', 'install.ps1', { optional: true }]
+      ['install.ps1', 'install.ps1', { optional: true }],
+      // The card `devlanes mcp` serves to chat hosts, shown live on /agents/
+      // (src/scripts/mcp-card.ts). Without it the page shows the tool's text.
+      ['crates/mcp-ui/ui/dist/lane.html', 'mcp-card/lane.html', { optional: true }]
     ],
     // Release archives unpacked into public/<target>/. When `dirEnv` is set, its directory of
     // unpacked files is used instead, for any ref, so previews can try a local build.
@@ -110,6 +117,8 @@ export function validateFile(name, content) {
   } else if (name.endsWith('.ps1') && !/^\s*#/.test(content)) {
     // The installer opens with its usage comment; anything else is not the script.
     throw new Error(`${name} does not start with a comment`);
+  } else if (name.endsWith('.html') && !/^<!doctype html>/i.test(content)) {
+    throw new Error(`${name} is not an HTML document`);
   }
 }
 
@@ -231,7 +240,11 @@ async function checkout(source, env = process.env) {
     url,
     root
   ]);
-  const patterns = [`/${source.docs.path}/`, ...source.files.map(([from]) => `/${from}`)];
+  const patterns = [
+    `/${source.docs.path}/`,
+    `/${source.skill}/`,
+    ...source.files.map(([from]) => `/${from}`)
+  ];
   await git(root, 'sparse-checkout', 'set', '--no-cone', ...patterns);
   return {
     root,
@@ -270,6 +283,9 @@ async function syncSource(source) {
       else missing.push(name);
       await publishAsset(join(publicDir, to), files);
     }
+    const skill = await publishSkill(join(root, source.skill), publicDir, {
+      version: skillVersion(ref, commit)
+    });
     const { repository, editBranch, docs } = source;
     const { published, skipped, generated, replaced } = await importDocs(join(root, docs.path), {
       source: { repository, editBranch, ...docs },
@@ -285,7 +301,7 @@ async function syncSource(source) {
     const copied = source.files.length + assets.length - missing.length;
     const absent = missing.length ? ` (not in this ref: ${missing.join(', ')})` : '';
     console.log(
-      `Synced ${repository}@${ref} (${commit.slice(0, 12)}): ${published} docs pages${hidden}, ${copied} files and assets${absent}.`
+      `Synced ${repository}@${ref} (${commit.slice(0, 12)}): ${published} docs pages${hidden}, ${copied} files and assets${absent}, the ${skill.name} skill with ${skill.files} files.`
     );
   } finally {
     await cleanup();
@@ -295,4 +311,5 @@ async function syncSource(source) {
 if (import.meta.main) {
   for (const source of sources) await syncSource(source);
   await syncExamples();
+  await syncRepo(sources[0].repository);
 }

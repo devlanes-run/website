@@ -51,11 +51,8 @@
 
   // The sign is the band here.
   .site-header {
-    position: relative;
-    z-index: 3;
     background: transparent;
-    box-shadow: none;
-    clip-path: none;
+    border-image: none;
   }
 
   :focus-visible {
@@ -81,13 +78,17 @@
   margin: 0 auto;
 
   h1 {
-    max-width: 19ch;
+    max-width: 100%;
     margin: 0 0 26px;
     font:
       900 clamp(38px, 5vw, 64px) / 1.02 'Overpass',
       sans-serif;
     letter-spacing: -0.035em;
     color: #0d0c0a;
+
+    span {
+      display: block;
+    }
   }
 
   code {
@@ -104,13 +105,14 @@
   color: #3a3000;
 }
 
-// The install control sits in the sign, so the first screen has the command.
+// The install control sits in the sign, so the first screen has the agent prompt. Wide enough
+// for the prompt on one line.
 .hero .install {
   width: 100%;
-  max-width: 680px;
+  max-width: 720px;
   margin: 0;
   border-color: rgba(0, 0, 0, 0.35);
-  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45);
 }
 
 // In the sign's bottom-left corner, on the yellow above the fade.
@@ -133,16 +135,12 @@
     }
   }
 
-  // A phone will not run a shell script; the install control at the end of the page stays.
-  .hero .install {
-    display: none;
-  }
-
   .hero {
     padding-top: 20px;
 
+    // Each sentence of the headline keeps to one line down to 320px.
     h1 {
-      font-size: clamp(32px, 9vw, 40px);
+      font-size: min(7.4vw, 40px);
       margin-bottom: 20px;
     }
   }

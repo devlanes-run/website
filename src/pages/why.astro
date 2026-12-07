@@ -1,0 +1,116 @@
+---
+import PageFoot from '../components/pages/PageFoot.astro';
+import PageHead from '../components/pages/PageHead.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const docs = [
+  { href: '/docs/learn/first-service/', label: 'Getting started' },
+  { href: '/docs/concepts/lanes-and-projects/', label: 'Lanes and projects' },
+  { href: '/docs/how-to/projects/migrate/', label: 'Migrate from another process manager' },
+  { href: '/docs/reference/limits/', label: 'Limits' }
+];
+---
+
+<SiteLayout
+  title="Why devlanes"
+  description="The problems devlanes solves when several branches of one project run at once: port conflicts, shared cookies and databases, dev servers that die with the agent's shell, remote URLs and idle processes."
+  path="/why/"
+  current="why"
+>
+  <PageHead title="Why devlanes">
+    <p>
+      A Git worktree gives a branch its own files. Everything the branch runs is still shared: the
+      ports, the hostnames, the database and the machine. devlanes gives each worktree its own, as a
+      lane.
+    </p>
+  </PageHead>
+
+  <dl class="why">
+    <div>
+      <dt>Two branches want port 3000</dt>
+      <dd>
+        The second dev server fails with <code>EADDRINUSE</code>, or takes 3001 while its frontend
+        still calls the first one's API. Each lane gets its own block of ports, and each service
+        reads its port from <code>PORT</code>. <a href="/docs/concepts/ports/">Ports</a>
+      </dd>
+    </div>
+    <div>
+      <dt>A port number says nothing about the branch</dt>
+      <dd>
+        Each service has an HTTPS hostname with the lane in it, such as{' '}
+        <code>api.myapp1.localhost</code> for the API of the first feature branch. The name stays
+        the same across restarts, so it works in a bookmark, a CORS list and an OAuth redirect.{' '}
+        <a href="/docs/concepts/hostnames-and-https/">Hostnames and HTTPS</a>
+      </dd>
+    </div>
+    <div>
+      <dt>Every branch shares one login cookie</dt>
+      <dd>
+        Cookies ignore the port, so on <code>localhost</code> signing in on one branch replaces the
+        session of another. Each lane has a domain of its own, and the browser treats it as a
+        separate site. <a href="/docs/how-to/hostnames/cors-and-cookies/">CORS and cookies</a>
+      </dd>
+    </div>
+    <div>
+      <dt>A migration on one branch breaks the others</dt>
+      <dd>
+        Every copy of the API points at the same database. The project file gives each lane a
+        database of its own inside one shared Postgres container, so the schema on feat/checkout
+        changes while main keeps its data.{' '}
+        <a href="/docs/how-to/infra/shared-database/">A database for each lane</a>
+      </dd>
+    </div>
+    <div>
+      <dt>The agent's dev server dies with its shell</dt>
+      <dd>
+        A server started with <code>&amp;</code> loses its logs, and often its process, when the
+        agent's command returns. A daemon owns every process devlanes starts, so the server keeps
+        running, its logs stay readable and the next session can restart it.{' '}
+        <a href="/agents/">Coding agents</a>
+      </dd>
+    </div>
+    <div>
+      <dt>The agent tests the wrong server</dt>
+      <dd>
+        An agent that guesses a port tests whichever branch answers there.{' '}
+        <code>devlanes with</code> starts the lane and runs the tests with that lane's URLs in their
+        environment. <a href="/docs/how-to/ci/tests/">Run tests against a lane</a>
+      </dd>
+    </div>
+    <div>
+      <dt>Every agent starts the stack its own way</dt>
+      <dd>
+        A hand-written skill or script tells each agent which commands to run and which port to use,
+        and it drifts from what the project runs today. <code>devlanes.yaml</code> is one committed
+        description of the stack, so a person and an agent get the same services, names and ports in
+        every worktree. <a href="/docs/how-to/projects/add-devlanes/">Add devlanes to a project</a>
+      </dd>
+    </div>
+    <div>
+      <dt>The branch runs on another machine</dt>
+      <dd>
+        An agent on a VPS prints a localhost URL that means nothing on your laptop. Pair the two
+        machines once and your laptop serves the box's lanes under the same hostnames and ports, so
+        that URL opens in your browser. <a href="/remote/">Remote boxes</a>
+      </dd>
+    </div>
+    <div>
+      <dt>Ten branches run ten sets of watchers</dt>
+      <dd>
+        A lane nobody uses is frozen after 15 minutes. Its processes stop using CPU, keep their
+        memory and ports, and continue on the next request.{' '}
+        <a href="/docs/concepts/freezing/">Throttling and freezing</a>
+      </dd>
+    </div>
+    <div>
+      <dt>Deleted worktrees leave data and containers behind</dt>
+      <dd>
+        <code>devlanes lane gc</code> lists the lanes whose worktree is gone and removes their data
+        folders and containers. A project can have the daemon do it when a worktree is deleted.{' '}
+        <a href="/docs/how-to/lanes/clean-up/">Remove lanes</a>
+      </dd>
+    </div>
+  </dl>
+
+  <PageFoot links={docs} />
+</SiteLayout>

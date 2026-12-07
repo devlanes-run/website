@@ -1,4 +1,4 @@
-devlanes is an open source program that runs on your computer. It has no accounts and stores no user data on a server. The relays used for direct connections to boxes see [connection metadata](#remote-boxes). This policy covers the devlanes program, its browser extension, its GitHub Action and the devlanes.run website. It is effective from 2026-11-29.
+devlanes is an open source program that runs on your computer. It has no accounts and stores no user data on a server. The relays used for direct connections to boxes see [connection metadata](#remote-boxes). This policy covers the devlanes program, its browser extension, its GitHub Action and the devlanes.run website. It is effective from 2026-12-06.
 
 ## The devlanes program
 
@@ -73,7 +73,7 @@ Cloudflare serves the site. Every request reaches Cloudflare with your IP addres
 
 Each page loads a Plausible Analytics script from `metrics.arthur.one`. It reports page views, time on the page, scroll depth, outbound link clicks, file downloads and form submissions. Each report sends the event, the page address and the referrer to `metrics.arthur.one`. Outbound link and download reports also send the link's address. The request also carries your IP address and user agent. Blocking that address stops the analytics, and the site still works.
 
-The home page asks `api.github.com` for the star count of devlanes-run/devlanes, so GitHub receives that request. The "Ask ChatGPT" and "Ask Claude" links on docs pages send the page's address to those services when you click them.
+The star count of devlanes-run/devlanes is read when the site is built, so your browser makes no request to GitHub for it. The "Ask ChatGPT" and "Ask Claude" links on docs pages send the page's address to those services when you click them.
 
 The fonts come from devlanes.run. The site sets no cookies. It keeps your theme and the tabs you pick in the docs in your browser's local storage.
 

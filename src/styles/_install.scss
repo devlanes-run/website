@@ -1,5 +1,5 @@
-// The install control: a dark window like the terminals, with the system and method selectors
-// in its title row.
+// The install control: a dark window like the terminals, a title row over the agent prompt,
+// and the system and method selectors behind "Install it yourself".
 .install {
   max-width: 760px;
   margin: 32px auto 0;
@@ -7,8 +7,8 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+  border-radius: 2px;
+  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.45);
   color: var(--terminal-ink);
   text-align: left;
   scroll-margin-top: 28px;
@@ -21,7 +21,7 @@
     color: #cfcabd;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 5px;
+    border-radius: 3px;
     padding: 6px 10px;
   }
 
@@ -32,12 +32,209 @@
   }
 }
 
+// The title row, as tall as the selector row of the commands: the label on the left, the
+// disclosure's summary laid over its right end.
+.install {
+  position: relative;
+}
+
+.install-bar {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 18px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.install-label,
+.install-or {
+  margin: 0;
+  font:
+    600 13px 'Overpass',
+    sans-serif;
+  color: #b5b0a3;
+}
+
+.install[data-enhanced] .install-label {
+  cursor: pointer;
+}
+
+// With both ways showing, the commands get a bar of their own under the prompt.
+.install-or {
+  border-top: 1px dashed rgba(255, 255, 255, 0.18);
+  border-bottom: 0;
+}
+
+// The prompt row: plain text without JavaScript, one copy button with it.
+.install-surface {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 18px;
+  text-align: left;
+
+  .install & code {
+    flex: 1;
+    min-width: 0;
+    font: 13.5px/1.7 var(--mono);
+    color: var(--terminal-ink);
+    overflow-wrap: anywhere;
+  }
+}
+
+.install button.install-surface {
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.install-copy-hint {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #8f8a7e;
+
+  .install-surface:hover &,
+  .install-surface:focus-visible & {
+    color: #f2f0ea;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Copied: the icon becomes a check. No text appears, so the prompt never rewraps.
+.install-copied-icon,
+[data-state='copied'] .install-copy-icon {
+  display: none;
+}
+
+[data-state='copied'] .install-copy-hint {
+  color: var(--paint);
+
+  .install-copied-icon {
+    display: inline;
+  }
+}
+
+.install-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// display: none also drops the other label from the summary's accessible name.
+.install-manual-close {
+  display: none;
+}
+
+// Open, the commands replace the prompt and the summary moves to the left to lead back to it.
+// A browser without :has() shows them under the prompt instead.
+@supports selector(:has(a)) {
+  .install:has(> .install-manual[open]) > .install-agent,
+  .install:has(> .install-manual[open]) .install-label,
+  .install-manual[open] .install-manual-open {
+    display: none;
+  }
+
+  .install-manual[open] .install-manual-close {
+    display: inline;
+  }
+
+  .install-manual[open] > summary {
+    right: auto;
+    left: 10px;
+  }
+
+  .install-manual[open] > .install-controls {
+    border-top: 0;
+  }
+}
+
+.install-manual > summary {
+  position: absolute;
+  top: 3px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font:
+    600 13px 'Overpass',
+    sans-serif;
+  color: #b5b0a3;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+  }
+
+  &:hover {
+    color: #f2f0ea;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+}
+
+// Points right to open the commands and left to go back (down where they open below).
+.install-manual[open] > summary::before {
+  transform: rotate(45deg);
+
+  @supports selector(:has(a)) {
+    transform: rotate(135deg);
+  }
+}
+
+.install-docs {
+  margin: 0;
+  padding: 0 18px 12px;
+  font-size: 12.5px;
+
+  a {
+    color: #cfcabd;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: #f2f0ea;
+    }
+  }
+}
+
 .install-controls {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
   padding: 8px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   background: rgba(255, 255, 255, 0.035);
 }
@@ -96,23 +293,16 @@
   }
 }
 
-// Only takes a line once there is something to say, such as "Command copied."
-.install-footer {
-  padding: 0 18px;
-}
-
+// For screen readers only: the copy buttons show their result themselves. It stays in the
+// accessibility tree, so the live region announces each copy.
 .install-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  padding-bottom: 10px;
-  font-size: 12.5px;
-  color: #b5b0a3;
-
-  // Stays in the accessibility tree while empty, so the live region announces the copy.
-  &:empty {
-    height: 0;
-    padding: 0;
-    overflow: hidden;
-  }
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 600px) {
@@ -140,8 +330,24 @@
     }
   }
 
-  .install-footer {
-    padding: 0 14px;
+  .install-bar,
+  .install-docs {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .install .install-surface,
+  .install button.install-surface {
+    padding: 12px 14px;
+  }
+
+  .install-manual > summary {
+    right: 6px;
+    padding: 0 8px;
+  }
+
+  .install-label {
+    font-size: 12px;
   }
 
   .install button {

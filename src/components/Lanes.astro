@@ -1,43 +1,27 @@
 ---
+// The project file is a fenced block in Markdown, so it renders as the docs render one: the build
+// checks every key against the schema, and hovering a key shows what it does
+// (integrations/config-docs.mjs). Starlight's `<Code>` would bring its whole stylesheet along.
+import { Content as Config } from '../data/lanes-config.md';
 import Section from './Section.astro';
-import Terminal from './Terminal.astro';
 ---
 
 <Section
   id="lanes"
-  title="One committed file describes the stack for every worktree."
+  title="One committed file. One Postgres, a database per lane."
+  reverse
   more={{ href: '/lanes/', label: 'More about lanes' }}
 >
   <p>
-    <code>devlanes.yaml</code> sits at the root of the repository. <code>lane.domain</code> is{' '}
-    <code>myapp.localhost</code> in lane 0 and <code>myapp1.localhost</code> in lane 1; a service
-    only has to listen on <code>$PORT</code>, and presets for Vite, Next, Wrangler and others pass
-    the right flags.
+    <code>devlanes.yaml</code> is the same file in every worktree. <code>lane.domain</code> is{' '}
+    <code>myapp.localhost</code> on main and <code>myapp1.localhost</code> on feat/checkout, so each
+    web app calls its own API.
   </p>
   <p>
-    A database server runs once, with a database per lane inside it, so a migration in feat/checkout
-    leaves main's data alone. Lanes that need their own containers get them.
+    The lanes on a machine reuse one Postgres container, each with its own database in it, so a
+    migration on one branch leaves the others' data alone. A stopped lane keeps its database.
   </p>
-  <Terminal slot="visual" title="devlanes.yaml">
-    <pre class="terminal-content"><span class="key">services</span>:
-  <span class="key">api</span>:
-    <span class="key">run</span>: pnpm --filter api dev
-    <span class="key">hosts</span>: <span class="string">"api.<span class="expr">${"{{ lane.domain }}"}</span>"</span>
-
-  <span class="key">web</span>:
-    <span class="key">preset</span>: vite
-    <span class="key">env</span>:
-      <span class="key">VITE_API_URL</span>: <span class="string">"<span class="expr">${"{{ services.api.public_url }}"}</span>"</span>
-    <span class="key">hosts</span>: <span class="string">"<span class="expr">${"{{ lane.domain }}"}</span>"</span>
-
-<span class="key">infra</span>:
-  <span class="key">compose</span>: docker-compose.yml
-
-<span class="key">lanes</span>:
-  <span class="key">vars</span>:
-    <span class="key">db_name</span>: <span class="string">"myapp_<span class="expr">${"{{ lane.name }}"}</span>"</span>
-
-<span class="key">global_env</span>:
-  <span class="key">DATABASE_URL</span>: postgres://localhost:<span class="expr">${"{{ infra.postgres.port }}"}</span>/<span class="expr">${"{{ lane.db_name }}"}</span></pre>
-  </Terminal>
+  <div slot="visual" class="config-block">
+    <Config />
+  </div>
 </Section>

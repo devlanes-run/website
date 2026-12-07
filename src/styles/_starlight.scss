@@ -1,0 +1,43 @@
+// Starlight's colour variables mapped to the site's tokens. The docs set them on the root
+// (docs.scss); the pages outside the docs set them on the search alone (_search.scss), the one
+// Starlight component they use.
+
+// Light theme, matching the landing page's default tokens. Paint yellow is unreadable as text
+// on the light surface, so the "current" colour darkens it there.
+@mixin light {
+  --sl-color-bg: var(--surface);
+  --sl-color-bg-nav: var(--surface);
+  --sl-color-bg-sidebar: var(--surface);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline-shade: var(--line);
+  --sl-color-text: var(--ink);
+  --sl-color-text-invert: #24231f;
+  --sl-color-accent-low: color-mix(in srgb, var(--paint) 22%, var(--surface));
+  --sl-color-accent: var(--paint);
+  --sl-color-bg-accent: var(--paint);
+  --sl-color-bg-inline-code: color-mix(in srgb, var(--ink) 7%, transparent);
+
+  --doc-current: #8a6600;
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: #2f2e29;
+  --sl-color-gray-2: #3d3b36;
+  --sl-color-gray-3: var(--muted);
+  --sl-color-gray-4: #8a877e;
+  --sl-color-gray-5: var(--line);
+  --sl-color-gray-6: #e6e5df;
+  --sl-color-gray-7: #ecebe6;
+  --sl-color-black: var(--surface);
+  --sl-color-accent-high: #6f5200;
+  --sl-color-text-accent: var(--doc-current);
+}
+
+@mixin dark {
+  --doc-current: var(--paint);
+  --sl-color-gray-1: #e3e0d8;
+  --sl-color-gray-2: #c9c6bd;
+  --sl-color-gray-4: #7f7c73;
+  --sl-color-gray-6: #2c2b27;
+  --sl-color-gray-7: #282724;
+  --sl-color-accent-high: #f5d47a;
+}

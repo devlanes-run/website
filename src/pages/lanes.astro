@@ -21,24 +21,26 @@ const docs = [
   path="/lanes/"
   current="lanes"
 >
-  <PageHead title="Every worktree gets a lane: its own ports, hostnames and data.">
+  <PageHead title="Give your branch a dev stack of its own.">
     <p>
-      Lane 0 follows the primary branch. Any other worktree becomes a lane the first time devlanes
-      runs in it, with the next index, a block of ports and a domain such as{' '}
-      <code>myapp1.localhost</code>. One committed file describes the stack for all of them.
+      devlanes gives every Git worktree a lane: its own ports, its own hostnames and its own data.
+      Lane 0 is the primary worktree. Any other worktree becomes a lane the first time devlanes runs
+      in it, with the next index, a block of ports and a domain such as{' '}
+      <code>myapp1.localhost</code>. Keep your startup commands in <code>devlanes.yaml</code> so the
+      next worktree can use them too.
     </p>
   </PageHead>
 
   <Section id="ports" title="A block of ports and a name for each worktree." stacked>
     <p>
-      Each lane gets ten consecutive ports from one machine-wide pool: 20000 to 20009 for main,
-      20010 to 20019 for the checkout branch. Every service has the same offset in every lane and
-      reads its port from <code>PORT</code>.
+      Each lane takes a block of at least ten consecutive ports from one machine-wide pool: 20000 to
+      20009 for main, 20010 to 20019 for the checkout branch. Every service has the same offset in
+      every lane and reads its port from <code>PORT</code>, so nobody edits a port by hand.
     </p>
     <p>
       The lane is part of the hostname, <code>api.myapp1.localhost</code>, so each worktree is its
-      own site for cookies and storage. A lane that runs nothing keeps its ports and its data; lane
-      2 below is idle.
+      own site for cookies and storage. A lane that runs nothing keeps its ports and its data, as
+      lane 2 does below.
     </p>
     <Terminal slot="visual" title="devlanes status">
       <pre class="terminal-content terminal-scroll"><span class="command">$ devlanes status</span>
@@ -58,7 +60,7 @@ const docs = [
       <code>myapp1.localhost</code> in lane 1, so each web app talks to its own API.
     </p>
     <p>
-      Your service only has to listen on <code>$PORT</code>; presets for Vite, Next, Wrangler and
+      Your service only has to listen on <code>$PORT</code>. Presets for Vite, Next, Wrangler and
       others pass the right flags for you. Changes meant for your machine alone go in{' '}
       <code>devlanes.local.yaml</code>, which stays out of Git.
     </p>
@@ -141,7 +143,7 @@ myapp@1 · feat/checkout
     </Terminal>
   </Section>
 
-  <Section id="https" title="HTTPS on every lane, nothing to set up." reverse>
+  <Section id="https" title="HTTPS on every lane, once you trust one CA." reverse>
     <p>
       Every hostname is served over HTTPS with a certificate from a CA devlanes creates for you and
       asks you to trust once. Browsers resolve <code>*.localhost</code> to your machine on their

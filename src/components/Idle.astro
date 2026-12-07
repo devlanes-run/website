@@ -1,0 +1,125 @@
+---
+import Section from './Section.astro';
+import Terminal from './Terminal.astro';
+
+// A lane's CPU over one day as a line chart: one line from left to right, coloured by the
+// lane's state, with each state named under its stretch. The values are a sketch, not a capture;
+// the states and the times are the ones devlanes uses by default.
+const phases = [
+  {
+    state: 'running',
+    when: 'while you work',
+    text: 'Dev servers and watchers take the CPU they need.',
+    values: [34, 58, 41, 72, 47, 63, 38, 81, 52, 66, 44, 59]
+  },
+  {
+    state: 'throttled',
+    when: '5 minutes unused',
+    text: 'Background priority on macOS and Windows. The lane still answers.',
+    values: [18, 12, 16, 10, 14, 11, 15, 9]
+  },
+  {
+    state: 'frozen',
+    when: '15 minutes unused',
+    text: 'Suspended. Memory and ports are kept.',
+    values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  },
+  {
+    state: 'running',
+    when: 'the next request',
+    text: 'Thawed after a short pause, where it was.',
+    values: [22, 64, 77, 51, 68, 42, 57, 49, 73, 39]
+  },
+  {
+    state: 'cleaned',
+    when: 'after the merge',
+    text: 'Worktree deleted. Its data and containers go too.',
+    // The line falls to nothing where the lane is removed, and ends.
+    values: [0],
+    width: 7
+  }
+];
+
+// Each value ends its slot, so a phase's last point is on the edge to the next phase, and the
+// next phase's line starts from it: the whole day is one unbroken line that changes colour
+// where the state changes.
+const slots = phases.reduce((sum, phase) => sum + (phase.width ?? phase.values.length), 0);
+const height = 100;
+const y = (value: number): number => height - value;
+let slot = 0;
+let last: [number, number] = [0, y(phases[0]?.values[0] ?? 0)];
+const drawn = phases.map((phase) => {
+  const start = (slot / slots) * 100;
+  const own = phase.values.map((value, index): [number, number] => [
+    // The one point of the cleaned phase is under the edge it starts at.
+    phase.width ? start : ((slot + index + 1) / slots) * 100,
+    y(value)
+  ]);
+  const points = [last, ...own];
+  slot += phase.width ?? phase.values.length;
+  last = own.at(-1) ?? last;
+  const line = points.map(([x, y]) => `${x.toFixed(2)},${y}`).join(' ');
+  const first = points[0]?.[0] ?? 0;
+  const end = points.at(-1)?.[0] ?? 0;
+  return {
+    ...phase,
+    start,
+    line,
+    area: `${first.toFixed(2)},${height} ${line} ${end.toFixed(2)},${height}`,
+    span: phase.width ?? phase.values.length
+  };
+});
+---
+
+<Section
+  id="idle"
+  title="Idle lanes freeze. Merged worktrees get cleaned up."
+  stacked
+  more={{ href: '/docs/concepts/freezing/', label: 'Throttling and freezing' }}
+>
+  <p>
+    Ten worktrees mean ten sets of dev servers and watchers, and you work in one of them. A lane
+    nobody uses stops taking CPU and comes back with its dev server where it was. A deleted worktree
+    leaves its lane behind until you clean it, and a project can have the daemon do that by itself.
+  </p>
+  <Terminal slot="visual" title="CPU of lane 2, fix/login">
+    <div class="lane-day">
+      <p class="lane-axis" aria-hidden="true">
+        <span>100%</span>
+        <span>50%</span>
+        <span>0%</span>
+      </p>
+      <svg
+        class="lane-chart"
+        viewBox={`0 0 100 ${height}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="The lane's CPU over a day: busy while you work, low while throttled, flat while frozen, busy again after the next request, and gone once the lane is cleaned."
+      >
+        <line class="lane-grid" x1="0" x2="100" y1="50" y2="50"></line>
+        <line class="lane-grid" x1="0" x2="100" y1="0" y2="0"></line>
+        {drawn.slice(1).map(({ start }) => (
+          <line class="lane-edge" x1={start} x2={start} y1="0" y2={height} />
+        ))}
+        {drawn.map(({ state, area }) => (
+          <polygon class="lane-area" data-state={state} points={area} />
+        ))}
+        {drawn.map(({ state, line }) => (
+          <polyline class="lane-line" data-state={state} points={line} />
+        ))}
+      </svg>
+      <ol
+        class="lane-phases"
+        style={`grid-template-columns:${drawn.map(({ span }) => `minmax(0,${span}fr)`).join(' ')}`}
+      >
+        {drawn.map(({ state, when, text }) => (
+          <li data-state={state}>
+            <b>{state}</b>
+            <small>{when}</small>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </Terminal>
+</Section>

@@ -7,7 +7,7 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-/index.md
+/why.md
   Content-Type: text/markdown; charset=utf-8
 
 /lanes.md
@@ -64,5 +64,35 @@ https://:version.:subdomain.workers.dev/*
 
 /install.ps1
   Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex
+
+# The MCP Apps card, which /agents/ fetches and writes into a sandboxed frame.
+/mcp-card/*
+  Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex
+
+# The agent skill: SKILL.md and its references where its relative links point, and the index
+# and archive of https://github.com/cloudflare/agent-skills-discovery-rfc. The index holds the
+# archive's digest, so both expire together. /*.md above already sets noindex on the Markdown.
+/SKILL.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/references/*
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
+/.well-known/agent-skills/index.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+  X-Robots-Tag: noindex
+
+/.well-known/agent-skills/*.tgz
+  Content-Type: application/gzip
+  Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
   X-Robots-Tag: noindex

@@ -54,67 +54,111 @@ const systems = [
   { id: 'windows', label: 'Windows', icon: 'mdi:microsoft-windows' }
 ];
 
-// The control appears twice on the landing page, so a second instance takes another id.
+// The skill installs devlanes only when asked, so the prompt asks. It shows first and the
+// commands wait behind "Install it yourself". The README and the docs use the same prompt.
+const agentPrompt =
+  'Use https://devlanes.run/SKILL.md to install devlanes and run this repo with it.';
+
 interface Props {
+  /** The control appears twice on the landing page, so a second instance takes another id. */
   id?: string;
+  /** Shows the commands under the prompt at once, without the "Install it yourself" switch. */
+  both?: boolean;
 }
-const { id: base = 'install' } = Astro.props;
+const { id: base = 'install', both = false } = Astro.props;
+// A native disclosure, which works from the keyboard and without JavaScript, or a plain block
+// when both ways show.
+const Manual = both ? 'div' : 'details';
 ---
 
 <div class="install" id={base} aria-label="Install devlanes">
-  <div class="install-controls" hidden>
-    <div class="install-platforms" role="group" aria-label="Operating system">
-      {systems.map(({ id, label, icon }) => (
-        <button
-          type="button"
-          data-os={id}
-          aria-pressed={id === 'macos'}
-          aria-label={label}
-          title={label}
-        >
-          <Icon name={icon} size={20} aria-hidden="true" />
-        </button>
-      ))}
-    </div>
-    <div class="install-methods" role="group" aria-label="Install method">
-      {methods.map(({ id, label, os }) => (
-        <button
-          type="button"
-          data-method={id}
-          data-systems={os.join(' ')}
-          aria-pressed={id === 'brew'}
-          aria-controls={`${base}-${id}`}
-        >
-          {label}
-        </button>
-      ))}
+  <div class="install-bar">
+    <p class="install-label">Paste into your agent</p>
+  </div>
+  <!--
+    The script turns this into one button that copies the prompt. Without it, the text stays
+    plain and selectable.
+  -->
+  <div class="install-agent">
+    <div class="install-surface">
+      <code>{agentPrompt}</code>
+      <span class="install-copy-hint" aria-hidden="true" hidden>
+        <Icon name="mdi:content-copy" size={16} class="install-copy-icon" />
+        <Icon name="mdi:check" size={16} class="install-copied-icon" />
+      </span>
     </div>
   </div>
-  {methods.map(({ id, label, command, prompt = '$' }) => (
-    // Until the script picks a method for the visitor's system, only the shell script shows:
-    // the one line that works for most people, and the only one without JavaScript.
-    <div
-      class="install-panel"
-      id={`${base}-${id}`}
-      data-install-panel={id}
-      hidden={id !== 'script'}
-    >
-      <div class="install-command">
-        <span class="install-prompt" aria-hidden="true">
-          {prompt}
-        </span>
-        <code>{command}</code>
-        <button
-          type="button"
-          class="install-copy"
-          aria-label={`Copy ${label} install command`}
-          hidden
-        >
-          Copy
-        </button>
+  <!--
+    The disclosure's summary sits in the bar; open, the commands take the prompt's place and
+    the summary leads back.
+  -->
+  <Manual class="install-manual">
+    {both ? (
+      <p class="install-bar install-or">Or install it yourself</p>
+    ) : (
+      <summary>
+        <span class="install-manual-open">Install it yourself</span>
+        <span class="install-manual-close">Back to the agent prompt</span>
+      </summary>
+    )}
+    <div class="install-controls" hidden>
+      <div class="install-platforms" role="group" aria-label="Operating system">
+        {systems.map(({ id, label, icon }) => (
+          <button
+            type="button"
+            data-os={id}
+            aria-pressed={id === 'macos'}
+            aria-label={label}
+            title={label}
+          >
+            <Icon name={icon} size={20} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+      <div class="install-methods" role="group" aria-label="Install method">
+        {methods.map(({ id, label, os }) => (
+          <button
+            type="button"
+            data-method={id}
+            data-systems={os.join(' ')}
+            aria-pressed={id === 'brew'}
+            aria-controls={`${base}-${id}`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
     </div>
-  ))}
+    {methods.map(({ id, label, command, prompt = '$' }) => (
+      // Until the script picks a method for the visitor's system, the two install scripts show,
+      // so macOS, Linux and Windows each have a line without JavaScript.
+      <div
+        class="install-panel"
+        id={`${base}-${id}`}
+        data-install-panel={id}
+        hidden={id !== 'script' && id !== 'powershell'}
+      >
+        <div class="install-command">
+          <span class="install-prompt" aria-hidden="true">
+            {prompt}
+          </span>
+          <code>{command}</code>
+          <button
+            type="button"
+            class="install-copy"
+            aria-label={`Copy ${label} install command`}
+            data-copied="Command copied."
+            hidden
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+    ))}
+    <p class="install-docs">
+      <a href="/docs/install/">Every install method and the steps after it</a>
+    </p>
+  </Manual>
   <div class="install-footer">
     <p class="install-status" role="status" aria-live="polite"></p>
   </div>

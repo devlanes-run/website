@@ -2,12 +2,14 @@
 @use 'tokens';
 @use 'header';
 @use 'ledger';
+@use 'starlight';
 
 // Starlight variables mapped to the landing page tokens. These rules are unlayered, so they
 // take precedence over Starlight's cascade layers.
 :root {
-  // Wider than the landing page's 1200px frame so a 760px text column fits beside two sidebars.
-  --doc-gutter: max(0px, calc((100vw - 1640px) / 2));
+  // Wider than the landing page's 1200px frame: the sidebar (300px), the text column (880px with
+  // 40px either side) and the page outline (240px), with nothing left over between them.
+  --doc-gutter: max(0px, calc((100vw - 1500px) / 2));
   --doc-pad: 40px;
 
   --sl-font: 'Overpass', sans-serif;
@@ -25,9 +27,8 @@
   --sl-line-height-headings: 1.15;
   --sl-content-gap-y: 20px;
 
-  // Starlight's fixed frame holds the beta banner above the shared header.
   --doc-header-height: 90px;
-  --sl-nav-height: calc(var(--doc-header-height) + var(--banner-height));
+  --sl-nav-height: var(--doc-header-height);
   --sl-nav-pad-x: var(--doc-pad);
   --sl-sidebar-width: 300px;
   --sl-sidebar-pad-x: 20px;
@@ -36,42 +37,10 @@
   --sl-content-pad-x: 40px;
   --sl-menu-button-size: 38px;
 
-  --sl-color-bg: var(--surface);
-  --sl-color-bg-nav: var(--surface);
-  --sl-color-bg-sidebar: var(--surface);
-  --sl-color-hairline: var(--line);
-  --sl-color-hairline-light: var(--line);
-  --sl-color-hairline-shade: var(--line);
-  --sl-color-text: var(--ink);
-  --sl-color-text-invert: #24231f;
-  --sl-color-accent-low: color-mix(in srgb, var(--paint) 22%, var(--surface));
-  --sl-color-accent: var(--paint);
-  --sl-color-bg-accent: var(--paint);
-  --sl-color-bg-inline-code: color-mix(in srgb, var(--ink) 7%, transparent);
-
-  // Light theme, matching the landing page's default tokens. Paint yellow is unreadable as text
-  // on the light surface, so the "current" colour darkens it there.
-  --doc-current: #8a6600;
-  --sl-color-white: var(--ink);
-  --sl-color-gray-1: #2f2e29;
-  --sl-color-gray-2: #3d3b36;
-  --sl-color-gray-3: var(--muted);
-  --sl-color-gray-4: #8a877e;
-  --sl-color-gray-5: var(--line);
-  --sl-color-gray-6: #e6e5df;
-  --sl-color-gray-7: #ecebe6;
-  --sl-color-black: var(--surface);
-  --sl-color-accent-high: #6f5200;
-  --sl-color-text-accent: var(--doc-current);
+  @include starlight.light;
 
   &[data-theme='dark'] {
-    --doc-current: var(--paint);
-    --sl-color-gray-1: #e3e0d8;
-    --sl-color-gray-2: #c9c6bd;
-    --sl-color-gray-4: #7f7c73;
-    --sl-color-gray-6: #2c2b27;
-    --sl-color-gray-7: #282724;
-    --sl-color-accent-high: #f5d47a;
+    @include starlight.dark;
   }
 }
 
@@ -85,48 +54,57 @@
   outline-offset: 3px;
 }
 
-// Header: Starlight's frame keeps it fixed; the shared component supplies the content.
+// Header: Starlight's frame holds it; the shared component supplies the content.
 :root .page > header.header {
   padding: 0 calc(var(--doc-gutter) + var(--doc-pad));
   background: var(--paint);
   border-bottom: 1px solid rgba(0, 0, 0, 0.18);
 }
 
-.page > header.header .beta-banner {
-  margin-inline: calc(-1 * (var(--doc-gutter) + var(--doc-pad)));
-}
-
 // The frame paints the band and draws the bottom border.
 .page > header.header .site-header {
   background: transparent;
-  box-shadow: none;
-  clip-path: none;
+  border-image: none;
 }
 
-site-search button[data-open-modal] {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 38px;
-  width: auto;
-  max-width: none;
-  padding: 0 12px;
-  border: 1px solid rgba(0, 0, 0, 0.35);
-  border-radius: 6px;
-  background: transparent;
-  color: rgba(13, 12, 10, 0.75);
-  font:
-    600 13px 'Overpass',
-    sans-serif;
+// The docs header spans the window, so there the search can sit in its true middle. On the
+// landing page's narrower header it takes the room between the pages and GitHub instead.
+@media (min-width: 1280px) {
+  .page > header.header site-search.site-search {
+    position: absolute;
+    left: calc(50% - 150px);
+    width: 300px;
+  }
+}
 
-  &:hover {
-    border-color: #0d0c0a;
-    color: #0d0c0a;
+// Starlight fixes the header to the top of the window. Here it leaves with the page, as on the
+// landing page, and the bars that start under it follow it up: src/scripts/docs-header.ts sets
+// how much of the header still shows. Without JavaScript the header stays fixed.
+:root {
+  --doc-header-shown: var(--doc-header-height);
+}
+
+:root[data-header-scrolls] {
+  // Nothing covers the top of the window any more, apart from the bar of the page outline.
+  scroll-padding-top: calc(1.5rem + var(--sl-mobile-toc-height));
+
+  .page > header.header {
+    position: absolute;
   }
 
-  kbd {
-    font: 11px var(--mono);
-    background: transparent;
+  .sidebar-pane {
+    inset-block-start: var(--doc-header-shown);
+  }
+
+  // The page outline is a fixed column only from this width up (Starlight's breakpoint).
+  @media (min-width: 72rem) {
+    .right-sidebar {
+      padding-top: var(--doc-header-shown);
+    }
+  }
+
+  mobile-starlight-toc nav {
+    top: calc(var(--doc-header-shown) - 1px);
   }
 }
 
@@ -212,7 +190,7 @@ h1#_top {
 
   :not(pre) > code {
     padding: 2px 7px;
-    border-radius: 6px;
+    border-radius: 3px;
     font-size: 0.86em;
     background: var(--sl-color-bg-inline-code);
   }
@@ -238,7 +216,7 @@ h1#_top {
     width: fit-content;
     max-width: 100%;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 2px;
     font-size: 15px;
     line-height: 1.55;
   }
@@ -304,7 +282,7 @@ h1#_top {
     padding: 18px 22px;
     border: 1px solid var(--line);
     border-inline-start: 3px solid var(--sl-color-asides-border);
-    border-radius: 8px;
+    border-radius: 2px;
     background: color-mix(in srgb, var(--sl-color-asides-border) 5%, transparent);
     color: var(--ink);
   }
@@ -476,6 +454,14 @@ h1#_top {
   svg.dl-mermaid {
     --xychart-color-1: var(--dl-mermaid-fg);
     --xychart-color-2: var(--dl-mermaid-muted);
+    // A top-to-bottom diagram of a few boxes would otherwise fill a screen: it keeps its
+    // proportions and stops at this height.
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 520px;
+    margin-inline: auto;
   }
 
   // The live TUI in a page: the landing page's terminal window and TUI styles, scoped.
@@ -609,7 +595,7 @@ mobile-starlight-toc {
   }
 
   .toggle {
-    border-radius: 6px;
+    border-radius: 3px;
   }
 
   .isMobile a {
@@ -632,7 +618,7 @@ mobile-starlight-toc {
     gap: 7px;
     padding: 7px 12px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: 3px;
     background: var(--surface);
     color: var(--muted);
     font:
@@ -657,7 +643,7 @@ mobile-starlight-toc {
 .example-facts {
   margin-top: 28px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 2px;
   overflow: hidden;
 
   dl {
@@ -734,7 +720,7 @@ mobile-starlight-toc {
   gap: 7px;
   padding: 6px 10px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 6px;
+  border-radius: 3px;
   background: var(--terminal-raised);
   color: var(--terminal-ink);
   font:
@@ -804,7 +790,7 @@ footer.sl-flex .meta {
   a {
     padding: 18px 20px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: 2px;
     box-shadow: none;
     color: var(--muted);
     font-size: 13px;
@@ -823,10 +809,11 @@ footer.sl-flex .meta {
   }
 }
 
+// The header scrolls away and this button stays, so it carries the band's colour itself.
 .sl-menu-button {
   border: 1px solid rgba(0, 0, 0, 0.35) !important;
-  border-radius: 6px !important;
-  background: transparent !important;
+  border-radius: 3px !important;
+  background: var(--paint) !important;
   color: #0d0c0a !important;
   box-shadow: none !important;
 }
@@ -880,7 +867,7 @@ footer.sl-flex .meta {
   }
 
   .sl-menu-button {
-    top: calc(var(--banner-height) + 26px) !important;
+    top: 26px !important;
     inset-inline-end: var(--doc-pad) !important;
   }
 
@@ -925,7 +912,7 @@ footer.sl-flex .meta {
   }
 
   .sl-menu-button {
-    top: calc(var(--banner-height) + 20px) !important;
+    top: 20px !important;
   }
 
   [data-has-sidebar] .site-header .preferences {

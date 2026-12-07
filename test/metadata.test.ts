@@ -1,15 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 test('generated crawler documents and assets are available', async ({ request }) => {
-  const markdown = await request.get('/index.md');
-  expect(markdown.ok()).toBe(true);
-  const content = await markdown.text();
-  expect(content).toContain('Run every worktree at once, each on its own localhost.');
-  expect(content).not.toContain('not ready to use');
-  expect(content).toContain('curl -fsSL https://devlanes.run/install.sh');
-  expect(content).toContain('https://api.myapp1.localhost');
+  // The feature pages have a Markdown twin; the home page, which is pictures, has none.
+  expect((await request.get('/why.md')).ok()).toBe(true);
+  expect((await request.get('/index.md')).status()).toBe(404);
   const llms = await (await request.get('/llms.txt')).text();
-  expect(llms).toContain('https://devlanes.run/index.md');
+  expect(llms).toContain('https://devlanes.run/SKILL.md');
+  expect(llms).toContain('https://devlanes.run/why.md');
   // llms.txt lists the examples from the catalogue; their twins come from the synced READMEs.
   const examples = [...llms.matchAll(/\(https:\/\/devlanes\.run(\/examples[\w/-]*\.md)\)/g)];
   expect(examples.length).toBeGreaterThan(1);
@@ -63,10 +60,7 @@ test('social metadata, structured data and analytics are emitted', async ({ page
     'content',
     'https://devlanes.run/social.png'
   );
-  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute(
-    'href',
-    '/index.md'
-  );
+
   const json = await page.locator('script[type="application/ld+json"]').textContent();
   const data = JSON.parse(json ?? '{}');
   expect(data['@graph'].map((node: { '@type': string }) => node['@type'])).toEqual([

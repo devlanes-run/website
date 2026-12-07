@@ -1,0 +1,55 @@
+---
+import { Icon } from 'astro-icon/components';
+
+// An agent session drawn as a desktop coding agent draws it: a session bar, then the thread in
+// the slot, then the prompt box. In the thread the person's turns are `p.agent-chat-you`, a
+// command the agent ran is `p.agent-chat-ran` followed by `pre.agent-chat-output`, and the
+// agent's answers are plain paragraphs. The commands and their output are the real ones, and
+// the answers only repeat what the output says. No product is named.
+interface Props {
+  /** The session's title in its bar. */
+  title: string;
+  /** The folder the session works in. */
+  folder: string;
+  /**
+   * What the picture shows, in a sentence or two. With it the window is one image to a screen
+   * reader. Leave it out when the thread holds something to use, like the live MCP card.
+   */
+  label?: string;
+}
+
+const { title, folder, label } = Astro.props;
+// A page can hold several windows, so the label's id comes from its own text.
+const hash = [...(label ?? '')].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+const labelId = `agent-chat-${hash.toString(36)}`;
+const hidden = label ? 'true' : undefined;
+---
+
+<div
+  class="agent-chat"
+  role={label ? 'img' : undefined}
+  aria-labelledby={label ? labelId : undefined}
+>
+  {label && (
+    <p id={labelId} class="visually-hidden">
+      {label}
+    </p>
+  )}
+  <div class="agent-chat-bar" aria-hidden="true">
+    <Icon name="mdi:laptop" size={16} />
+    <b>{title}</b>
+    <code>{folder}</code>
+    <span class="agent-chat-tools">
+      <Icon name="mdi:console-line" size={16} />
+      <Icon name="mdi:play-outline" size={16} />
+      <Icon name="mdi:dots-vertical" size={16} />
+      <Icon name="mdi:close" size={16} />
+    </span>
+  </div>
+  <div class="agent-chat-thread" aria-hidden={hidden}>
+    <slot />
+  </div>
+  <p class="agent-chat-input" aria-hidden="true">
+    Type / for commands
+  </p>
+</div>

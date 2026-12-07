@@ -1,6 +1,7 @@
 ---
 // The two buttons follow GitHub's own button styling, star and heart icons included, so they
 // read as GitHub actions rather than page buttons.
+import { starCount } from '../lib/repo';
 ---
 
 <section id="open-source" class="open-source" aria-labelledby="open-source-title">
@@ -28,7 +29,7 @@
         ></path>
       </svg>
       Star
-      <span class="gh-count" data-gh-stars hidden></span>
+      {starCount && <span class="gh-count">{starCount}</span>}
     </a>
     <a
       class="gh-button gh-sponsor"
@@ -46,21 +47,3 @@
     </a>
   </div>
 </section>
-
-<script>
-  // The star count comes from GitHub's API; without it the button is just "Star".
-  const count = document.querySelector<HTMLElement>('[data-gh-stars]');
-  if (count) {
-    fetch('https://api.github.com/repos/devlanes-run/devlanes')
-      .then((response) => (response.ok ? response.json() : undefined))
-      .then((repo: { stargazers_count?: number } | undefined) => {
-        // A small count says the opposite of what the button is for.
-        if (typeof repo?.stargazers_count !== 'number' || repo.stargazers_count < 100) return;
-        count.textContent = new Intl.NumberFormat('en', { notation: 'compact' }).format(
-          repo.stargazers_count
-        );
-        count.hidden = false;
-      })
-      .catch(() => {});
-  }
-</script>

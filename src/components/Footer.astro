@@ -6,8 +6,9 @@ const columns = [
   {
     title: 'Product',
     links: [
+      { href: '/why/', label: 'Why devlanes' },
       { href: '/lanes/', label: 'Lanes' },
-      { href: '/remote/', label: 'Remote machines' },
+      { href: '/remote/', label: 'Remote boxes' },
       { href: '/agents/', label: 'Coding agents' },
       { href: '/examples/', label: 'Examples' }
     ]
@@ -15,7 +16,10 @@ const columns = [
   {
     title: 'Docs',
     links: [
+      { href: '/docs/install/', label: 'Install' },
       { href: '/docs/learn/first-service/', label: 'Getting started' },
+      { href: '/docs/how-to/agents/set-up/', label: 'Set up a coding agent' },
+      { href: '/docs/how-to/remote/connect/', label: 'Connect to a box' },
       { href: '/docs/reference/cli/', label: 'CLI reference' },
       { href: '/docs/reference/config/', label: 'Config reference' },
       { href: '/docs/concepts/security/', label: 'Security' }
@@ -31,6 +35,7 @@ const project = [
 ];
 const external = (href: string) =>
   href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const page = (href: string) => (Astro.url.pathname === href ? 'page' : undefined);
 ---
 
 <footer class="site-footer">
@@ -39,7 +44,10 @@ const external = (href: string) =>
       <Mark size={24} />
       devlanes
     </a>
-    <p>Run every worktree at once, each on its own localhost.</p>
+    <p>
+      devlanes runs your dev stack once per Git worktree, each with its own ports, hostnames and
+      data.
+    </p>
     <a
       class="footer-github"
       href="https://github.com/devlanes-run/devlanes"
@@ -57,7 +65,7 @@ const external = (href: string) =>
         <ul>
           {links.map(({ href, label }) => (
             <li>
-              <a href={href} {...external(href)}>
+              <a href={href} aria-current={page(href)} {...external(href)}>
                 {label}
               </a>
             </li>

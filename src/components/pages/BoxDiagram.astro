@@ -1,6 +1,11 @@
 ---
-// A box's lane mirrored to the laptop: two machines and the one ssh session between them.
-// Labels follow messaging.md, "The remote diagram".
+// A box's lane mirrored to the laptop: two machines and the one connection between them.
+// Labels follow messaging.md, "The remote diagram"; `direct` draws the peer-to-peer connection
+// of the releases that have it.
+interface Props {
+  direct?: boolean;
+}
+const { direct = false } = Astro.props;
 ---
 
 <figure class="diagram">
@@ -32,8 +37,17 @@
     </dl>
   </div>
   <div class="diagram-link" aria-hidden="true">
-    <span>ssh</span>
-    <small>one session</small>
+    {direct ? (
+      <>
+        <span>peer to peer</span>
+        <small>one session</small>
+      </>
+    ) : (
+      <>
+        <span>ssh</span>
+        <small>one session</small>
+      </>
+    )}
   </div>
   <div class="diagram-node">
     <div class="diagram-head">
@@ -42,8 +56,8 @@
     </div>
     <dl>
       <div>
-        <dt>no inbound ports</dt>
-        <dd>only sshd (or the exec command)</dd>
+        <dt>reached by</dt>
+        <dd>{direct ? 'peer to peer, sshd or the exec command' : 'sshd, or the exec command'}</dd>
       </div>
       <div>
         <dt>devlanes daemon</dt>
@@ -57,10 +71,12 @@
           worker <span class="diagram-port">127.0.0.1:20012</span>
         </dd>
       </div>
-      <div>
-        <dt>devlanes tunnel --stdio</dt>
-        <dd>started by sshd, once per client</dd>
-      </div>
+      {!direct && (
+        <div>
+          <dt>devlanes tunnel --stdio</dt>
+          <dd>started by sshd, once per client</dd>
+        </div>
+      )}
     </dl>
   </div>
   <figcaption>the URL printed there opens here.</figcaption>

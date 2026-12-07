@@ -1,12 +1,11 @@
 ---
-import BetaBanner from '../components/BetaBanner.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Analytics from '../components/head/Analytics.astro';
 import Fonts from '../components/head/Fonts.astro';
 import ThemeInit from '../components/head/ThemeInit.astro';
 import Road from '../components/Road.astro';
-import { siteDescription, sitePages } from '../lib/site.mjs';
+import { siteDescription, sitePages, tagline } from '../lib/site.mjs';
 import '../styles/global.scss';
 
 interface Props {
@@ -15,16 +14,15 @@ interface Props {
   description?: string;
   /** Path of this page, for the canonical URL. */
   path?: string;
-  current?: 'lanes' | 'remote' | 'agents' | 'examples';
+  current?: 'why' | 'lanes' | 'remote' | 'agents' | 'examples';
 }
 
-const tagline = 'Run every worktree at once, each on its own localhost.';
 const { title, description = siteDescription, path = '/', current } = Astro.props;
 const twin = sitePages.find((page) => page.path === path)?.twin;
-const pageTitle = title ? `${title} | devlanes` : `devlanes: ${tagline}`;
+const pageTitle = title
+  ? `${title} | devlanes`
+  : 'devlanes: Local and remote dev stacks for Git worktrees';
 const canonical = `https://devlanes.run${path}`;
-const socialDescription =
-  'An open source CLI that runs your dev stack per Git worktree: own ports, own hostnames, own databases.';
 // Every place devlanes is published, so search engines tie those listings to this site.
 const sameAs = [
   'https://github.com/devlanes-run/devlanes',
@@ -41,7 +39,7 @@ const structuredData = {
       '@id': 'https://devlanes.run/#website',
       name: 'devlanes',
       url: 'https://devlanes.run/',
-      description,
+      description: siteDescription,
       inLanguage: 'en',
       sameAs
     },
@@ -54,8 +52,7 @@ const structuredData = {
       operatingSystem: 'macOS, Linux, Windows',
       isAccessibleForFree: true,
       license: 'https://www.apache.org/licenses/LICENSE-2.0',
-      description:
-        'devlanes runs a dev stack per Git worktree, with separate ports, hostnames and data for each lane, kept running by a per-user daemon.',
+      description: siteDescription,
       sameAs
     }
   ]
@@ -80,14 +77,14 @@ const structuredData = {
     <meta property="og:site_name" content="devlanes" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title ?? tagline} />
-    <meta property="og:description" content={socialDescription} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content="https://devlanes.run/social.png" />
     <meta property="og:image:width" content="2400" />
     <meta property="og:image:height" content="1260" />
     <meta property="og:image:alt" content={`devlanes: ${tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title ?? tagline} />
-    <meta name="twitter:description" content={socialDescription} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content="https://devlanes.run/social.png" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
     <ThemeInit />
@@ -99,7 +96,6 @@ const structuredData = {
       Skip to content
     </a>
     <Road />
-    <BetaBanner />
     {Astro.slots.has('sign') && (
       <div class="sign">
         <div class="page">

@@ -6,12 +6,21 @@ import PageHead from '../components/pages/PageHead.astro';
 import PageFoot from '../components/pages/PageFoot.astro';
 import BoxDiagram from '../components/pages/BoxDiagram.astro';
 import Ledger from '../components/pages/Ledger.astro';
+import { release } from '../lib/release';
+
+// Connecting peer to peer exists only from the release that documents it; until the synced
+// release has it, the page shows the SSH and command connections that release supports.
+const direct = release.peerToPeer;
 
 const docs = [
-  { href: '/docs/learn/remote/', label: 'Remote boxes' },
-  { href: '/docs/how-to/remote/prepare-a-box/', label: 'Preparing a box' },
-  { href: '/docs/how-to/remote/connect-by-command/', label: 'Boxes reached by a command' },
-  { href: '/docs/how-to/remote/several-boxes/', label: 'Several boxes with the same project' },
+  { href: '/docs/learn/remote/', label: 'Lanes on another machine' },
+  { href: '/docs/how-to/remote/prepare-a-box/', label: 'Prepare a box' },
+  { href: '/docs/how-to/remote/connect/', label: 'Connect to a box' },
+  ...(direct
+    ? [{ href: '/docs/how-to/remote/connect-over-ssh/', label: 'Connect to a box over SSH' }]
+    : []),
+  { href: '/docs/how-to/remote/connect-by-command/', label: 'Connect through a command' },
+  { href: '/docs/how-to/remote/several-boxes/', label: 'Work with several boxes' },
   { href: '/docs/concepts/security/', label: 'Security' }
 ];
 
@@ -29,7 +38,7 @@ const ledger = [
       },
       {
         code: '*.dev.example.com, a wildcard cert, a subdomain per branch',
-        text: 'DNS, certbot and a proxy config, for a sandbox that lives an hour.'
+        text: 'DNS, certbot and a proxy config, for a branch that lives an hour.'
       },
       {
         code: 'https://random-words.example.dev',
@@ -41,8 +50,8 @@ const ledger = [
     title: 'With devlanes',
     items: [
       {
-        code: 'devlanes remote connect my-vps --background',
-        text: 'One command. The connection belongs to your local daemon and stays until you disconnect.'
+        code: 'devlanes remote connect my-vps',
+        text: 'The connection belongs to your local daemon, which reconnects after sleep or a network change.'
       },
       {
         code: 'https://myapp1.localhost',
@@ -54,89 +63,161 @@ const ledger = [
       },
       {
         code: 'devlanes daemon pair',
-        text: 'A one-time code pairs your machine. The box keeps a hash of the token.'
+        text: 'A one-time code on the box pairs your machine. The box serves only machines paired with it.'
       }
     ]
   }
 ];
+
+// A pairing code is 150 characters, printed whole on a line of its own. The example text is
+// the one the TUI's screens use.
+const pairingCode = `dlp1${'q7xkexamplem2vz4h3dexamplew6yr5jtnexamplep'.repeat(4)}`.slice(0, 150);
 ---
 
 <SiteLayout
   title="Remote boxes"
-  description="Run the lanes on a VPS, a container or a codespace and open them from your laptop. devlanes mirrors the box's hostnames and ports over one ssh session; the box opens no ports."
+  description={
+    direct
+      ? "Run the lanes on a VPS, a container or a codespace and open them from your laptop at the same URLs. devlanes mirrors the box's hostnames and ports over one connection: peer to peer, over SSH or through a command."
+      : "Run the lanes on a VPS, a container or a codespace and open them from your laptop at the same URLs. devlanes mirrors the box's hostnames and ports over one SSH session or a command such as docker exec."
+  }
   path="/remote/"
   current="remote"
 >
-  <PageHead title="The lanes run on a box. Your laptop gets their hostnames and ports.">
-    <p>
-      A box is any machine that runs devlanes and that you can reach with <code>ssh</code>, or with
-      a command such as <code>docker exec</code>. Your laptop's daemon mirrors the box's lanes over
-      one session, with the same names and the same port numbers, and the box opens no ports.
-    </p>
+  <PageHead title="Run the lanes on a box. Open them on your laptop at the same URLs.">
+    {direct ? (
+      <p>
+        A box is any machine that runs devlanes: a VPS, a container, a WSL distribution or a
+        codespace. Your laptop's daemon connects to it peer to peer, or over <code>ssh</code>, or
+        through a command such as <code>docker exec</code>, and mirrors its lanes with the same
+        hostnames and the same port numbers.
+      </p>
+    ) : (
+      <p>
+        A box is any machine that runs devlanes: a VPS, a container, a WSL distribution or a
+        codespace. Your laptop's daemon reaches it over <code>ssh</code>, or through a command such
+        as <code>docker exec</code>, and mirrors its lanes with the same hostnames and the same port
+        numbers.
+      </p>
+    )}
   </PageHead>
 
   <Section
     id="ledger"
-    title="Nobody sets up DNS and a wildcard cert for an hour-long sandbox."
+    title="Nobody sets up DNS and a wildcard cert for an hour-long branch."
     stacked
   >
     <p>
       A dev server on a box was always reachable somehow: a private IP, a forward per port, a public
-      tunnel. None of it is worth doing for a lane an agent will throw away before lunch, so it did
-      not get done. With devlanes the box's lanes show up on your laptop by default.
+      URL. None of it is worth doing for a lane an agent will throw away before lunch, so it did not
+      get done. With devlanes the box's lanes show up on your laptop once you connect.
     </p>
     <Ledger slot="visual" columns={ledger} />
   </Section>
 
-  <Section id="pair" title="Pair once. The box opens no ports.">
-    <p>
-      The box prints a code that works once and expires in 10 minutes. Your laptop trades it for a
-      token the box keeps only a hash of. From then on the connection belongs to your local daemon:
-      it survives sleep, network loss and restarts, until you disconnect.
-    </p>
-    <p>
-      Anything you can reach over ssh can be a box. The tunnel runs inside the session itself, so
-      the box needs no TCP forwarding enabled and no firewall rule.
-    </p>
-    <div slot="visual" class="terminal-stack">
-      <Terminal title="on my-vps">
-        <pre class="terminal-content"><span class="command">$ devlanes daemon pair</span>
-pairing code: <span class="url">K7QM-3XWD</span>
-it works once and expires in 10 minutes
-on your other machine, run:
-  devlanes remote connect &lt;box&gt; --code K7QM-3XWD</pre>
-      </Terminal>
-      <Terminal title="on your laptop">
-        <pre class="terminal-content terminal-scroll"><span class="command">$ devlanes remote connect my-vps --code K7QM-3XWD --background</span>
+  {direct ? (
+    <Section id="pair" title="Pair once with a code. The two machines connect peer to peer.">
+      <p>
+        The box prints a pairing code that works once, for whoever presents it first within 10
+        minutes. You or your coding agent carry it to your laptop. From then on the connection
+        belongs to your local daemon, encrypted end to end, and it reconnects after sleep, a network
+        change or a restart.
+      </p>
+      <p>
+        A relay devlanes runs helps the machines find each other, and devlanes asks each router to
+        forward a port. The session itself runs directly between the two machines. When some network
+        blocks a direct path, connect over <code>ssh</code> or a command instead.{' '}
+        <code>devlanes doctor --p2p</code> says what a network allows.
+      </p>
+      <div slot="visual" class="terminal-stack">
+        <Terminal title="on my-vps">
+          <pre class="terminal-content terminal-wrap"><span class="command">$ devlanes daemon pair</span>
+pairing code, valid once for 10 minutes:
+
+<span class="url">{pairingCode}</span>
+
+on your other machine, run: devlanes remote connect &lt;pairing-code&gt;
+for a machine that reaches this one over SSH or through a command: devlanes daemon pair --short</pre>
+        </Terminal>
+        <Terminal title="on your laptop">
+          <pre class="terminal-content terminal-scroll"><span class="command">$ devlanes remote connect &lt;pairing-code&gt; --name my-vps --background</span>
 <span class="command">$ devlanes url ls</span>
 HOST                      TARGET       PORT   STATE
 api.myapp1.localhost  ->  myapp@1:api  20010  <span class="success">ready</span>
-myapp1.localhost      ->  myapp@1:web  20011  <span class="success">ready</span></pre>
-      </Terminal>
-    </div>
-  </Section>
+myapp1.localhost      ->  myapp@1:web  20011  <span class="success">ready</span>
+proxy: http :80, https :443</pre>
+        </Terminal>
+      </div>
+    </Section>
+  ) : (
+    <Section id="pair" title="Pair once over ssh. Your daemon keeps the connection.">
+      <p>
+        The box prints a code that works once and expires in 10 minutes. Your laptop trades it for a
+        token, so later connections need no code. From then on the connection belongs to your local
+        daemon, and it reconnects after sleep, a network change or a restart.
+      </p>
+      <p>
+        Anything you can reach over ssh can be a box. devlanes runs its side of the connection
+        inside the ssh session, so the box needs no TCP forwarding enabled and nothing reachable
+        besides sshd.
+      </p>
+      <div slot="visual" class="terminal-stack">
+        <Terminal title="on my-vps">
+          <pre class="terminal-content terminal-wrap"><span class="command">$ devlanes daemon pair</span>
+pairing code: <span class="url">K7QM-3XWD</span>
+it works once and expires in 10 minutes
+on your other machine, run: devlanes remote connect &lt;box&gt; --code K7QM-3XWD</pre>
+        </Terminal>
+        <Terminal title="on your laptop">
+          <pre class="terminal-content terminal-scroll"><span class="command">$ devlanes remote connect my-vps --code K7QM-3XWD --background</span>
+<span class="command">$ devlanes url ls</span>
+HOST                      TARGET       PORT   STATE
+api.myapp1.localhost  ->  myapp@1:api  20010  <span class="success">ready</span>
+myapp1.localhost      ->  myapp@1:web  20011  <span class="success">ready</span>
+proxy: http :80, https :443</pre>
+        </Terminal>
+      </div>
+    </Section>
+  )}
 
   <Section id="mirror" title="Same ports, same hostnames, on your laptop." stacked>
     <p>
       Your laptop binds the box's port numbers on its own 127.0.0.1 and adds the box's hostnames to
       your proxy, with the certificate you already trust. The URL a service prints on the box is the
       one you open here, and <code>psql</code>, a debugger, gRPC or websockets connect as if the
-      service were local.
+      service were local. The connection carries traffic only: nothing on your laptop can start,
+      stop or run anything on the box through it.
     </p>
-    <BoxDiagram slot="visual" />
+    <BoxDiagram slot="visual" direct={direct} />
   </Section>
 
   <Section id="tui" title="The box's lane shows up in your TUI.">
     <p>
       A connected box's lanes join the project tab after your own, with their domain, their ports
-      and the URL that opens each one on this machine. Starting and stopping stays on the box; the
-      pane says what to run there.
+      and the URL that opens each one on this machine. Starting and stopping stays on the box, and
+      the pane says what to run there.
     </p>
     <Terminal slot="visual" title="devlanes, lane @1 on my-vps">
-      <pre class="terminal-content terminal-scroll tui-text"><span class="url">devlanes</span>  <span class="dim">1 myapp</span>         <span class="dim">Monitor  Daemon  Boxes</span>
+      {direct ? (
+        <pre class="terminal-content terminal-scroll tui-text"><span class="url">devlanes</span>  <span class="dim">1 myapp</span>         <span class="dim">Monitor  Daemon  Boxes</span>
+<span class="dim">lanes</span>  <span class="dim">1 @0 main</span>  <span class="tui-selected"> 2 @1 my-vps </span> <span class="dim">[ ] switch lanes</span>
+<span class="dim">┌</span> myapp@1  running <span class="dim">──────────</span> <span class="url">read-only</span> <span class="dim">on my-vps ┐</span>
+<span class="dim">│</span> <span class="dim">box</span>       my-vps · p2p                       <span class="dim">│</span>
+<span class="dim">│</span> <span class="dim">domain</span>    myapp1.localhost                   <span class="dim">│</span>
+<span class="dim">│</span> <span class="dim">services</span>  3 of 3 up                          <span class="dim">│</span>
+<span class="dim">│</span> <span class="dim">infra</span>     postgres :20013                    <span class="dim">│</span>
+<span class="dim">│</span> <span class="dim">ports</span>     4 of 4 mirrored here               <span class="dim">│</span>
+<span class="dim">│</span> <span class="dim">urls</span>      <span class="url">https://api.myapp1.localhost</span>       <span class="dim">│</span>
+<span class="dim">│</span>           <span class="url">https://myapp1.localhost</span>           <span class="dim">│</span>
+<span class="dim">│</span>                                              <span class="dim">│</span>
+<span class="dim">│</span> <span class="dim">Status on my-vps: devlanes status myapp@1</span>    <span class="dim">│</span>
+<span class="dim">└──────────────────────────────────────────────┘</span>
+ o <span class="dim">open in browser</span>   [ ] <span class="dim">switch lane</span>   ? <span class="dim">all keys</span></pre>
+      ) : (
+        <pre class="terminal-content terminal-scroll tui-text"><span class="url">devlanes</span>  <span class="dim">1 myapp</span>         <span class="dim">Monitor  Daemon  Boxes</span>
 <span class="dim">lanes</span>  <span class="dim">1 @0 main</span>  <span class="tui-selected"> 2 @1 my-vps </span> <span class="dim">[ ] switch lanes</span>
 <span class="dim">┌</span> myapp@1  running · 3 up <span class="dim">──────────</span> <span class="url">on my-vps</span> <span class="dim">┐</span>
-<span class="dim">│</span> <span class="dim">box</span>       my-vps · ssh · devlanes 0.10.0     <span class="dim">│</span>
+<span class="dim">│</span> <span class="dim">box</span>       my-vps · ssh                       <span class="dim">│</span>
 <span class="dim">│</span> <span class="dim">domain</span>    myapp1.localhost                   <span class="dim">│</span>
 <span class="dim">│</span> <span class="dim">services</span>  3 of 3 up                          <span class="dim">│</span>
 <span class="dim">│</span> <span class="dim">infra</span>     postgres :20013                    <span class="dim">│</span>
@@ -148,15 +229,43 @@ myapp1.localhost      ->  myapp@1:web  20011  <span class="success">ready</span>
 <span class="dim">│</span> <span class="dim">then devlanes status myapp@1</span>                 <span class="dim">│</span>
 <span class="dim">└──────────────────────────────────────────────┘</span>
  o <span class="dim">open in browser</span>   [ ] <span class="dim">switch lane</span>   ? <span class="dim">all keys</span></pre>
+      )}
     </Terminal>
   </Section>
 
-  <Section id="command" title="No ssh on the box? A command works too." reverse>
+  {direct && (
+    <Section id="ssh" title="No direct path to the box? Pair over ssh." reverse>
+      <p>
+        Some networks block peer-to-peer connections. A box you reach over ssh then pairs with a
+        short code, and devlanes runs its side of the connection inside the ssh session, so the box
+        needs no TCP forwarding enabled.
+      </p>
+      <div slot="visual" class="terminal-stack">
+        <Terminal title="on my-vps">
+          <pre class="terminal-content terminal-wrap"><span class="command">$ devlanes daemon pair --short</span>
+short pairing code: <span class="url">K7QM-3XWD</span>
+it works once and expires in 10 minutes
+on your other machine, run: devlanes remote connect &lt;box&gt; --code K7QM-3XWD</pre>
+        </Terminal>
+        <Terminal title="on your laptop">
+          <pre class="terminal-content terminal-scroll"><span class="command">$ devlanes remote connect my-vps --code K7QM-3XWD --background</span></pre>
+        </Terminal>
+      </div>
+    </Section>
+  )}
+
+  <Section
+    id="command"
+    title={
+      direct ? 'No ssh either? A command works too.' : 'No ssh on the box? A command works too.'
+    }
+    reverse={!direct}
+  >
     <p>
-      A container, a pod, a WSL distribution or a codespace has no sshd, but each has a command that
-      runs a program inside it: <code>docker exec</code>, <code>kubectl exec</code>,{' '}
+      A container, a pod, a WSL distribution or a codespace often has no sshd, but each has a
+      command that runs a program inside it: <code>docker exec</code>, <code>kubectl exec</code>,{' '}
       <code>wsl.exe</code>, <code>gh codespace ssh</code>. Name the box in your user config with
-      that command and it connects and pairs like any ssh host.
+      that command and it connects and pairs like an ssh host.
     </p>
     <Terminal slot="visual" title="~/.devlanes/config.yaml">
       <pre class="terminal-content"><span class="key">remote</span>:

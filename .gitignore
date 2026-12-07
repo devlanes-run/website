@@ -18,5 +18,10 @@ coverage/
 /public/install.sh
 /public/install.ps1
 /public/tui/
+/public/mcp-card/
+/public/SKILL.md
+/public/references/
+/public/.well-known/agent-skills/
 /src/content/docs/
 /src/data/examples.json
+/src/data/repo.json

@@ -188,9 +188,19 @@ function start(host: HTMLElement): void {
   // everything; a car that catches the one ahead in its lane holds behind it
   const HERO_SPEED = 8.5;
   const GAP = 9;
+  // Traffic lives between these two distances from the hero: it enters ahead, just past where
+  // the fog hides it, and leaves once it is behind the camera. A longer stretch keeps most cars
+  // out of sight most of the time, and the road looks empty.
+  const AHEAD = 20;
+  const BEHIND = 20;
   const fill = (lane: number, count = 4): Promise<Car | undefined>[] =>
     Array.from({ length: count }, (_, k) =>
-      makeCar(pick(), lane, 6 - k * 16 - Math.random() * 6, 4 + Math.random() * 3)
+      makeCar(
+        pick(),
+        lane,
+        BEHIND - 6 - (k * (AHEAD + BEHIND)) / count - Math.random() * 4,
+        4 + Math.random() * 3
+      )
     );
 
   let hero: Car | undefined;
@@ -277,10 +287,10 @@ function start(host: HTMLElement): void {
       c.g.rotation.y = -slope / c.speed;
       c.g.rotation.z = slope * 0.04;
       if (c === hero) continue;
-      // once overtaken and out of sight behind the hero, a car comes back ahead, in the fog,
+      // once overtaken and out of sight behind the camera, a car comes back ahead, in the fog,
       // clear of the others in its lane
-      if (c.g.position.z > heroZ + 30) {
-        let z = heroZ - 36 - Math.random() * 6;
+      if (c.g.position.z > heroZ + BEHIND) {
+        let z = heroZ - AHEAD - Math.random() * 4;
         for (const other of cars) {
           if (other !== c && other.x === c.x && Math.abs(other.g.position.z - z) < GAP) {
             z = other.g.position.z - GAP;
