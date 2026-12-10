@@ -45,7 +45,7 @@
   "devDependencies": {
     "@arthurfiorette/biomejs-config": "^2.0.1",
     "@astrojs/check": "^0.9.12",
-    "@biomejs/biome": "^2.6.9",
+    "@biomejs/biome": "^2.6.10",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
