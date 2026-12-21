@@ -26,13 +26,13 @@
     "test-types": "astro check"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/starlight": "^0.43.3",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/overpass": "^5.3.1",
     "@iconify-json/logos": "^1.2.21",
     "@iconify-json/mdi": "^1.2.3",
-    "@iconify-json/simple-icons": "^1.2.106",
+    "@iconify-json/simple-icons": "^1.2.107",
     "astro": "^7.5.0",
     "astro-compress": "^2.4.4",
     "astro-icon": "^1.2.0",
@@ -45,7 +45,7 @@
   "devDependencies": {
     "@arthurfiorette/biomejs-config": "^2.0.1",
     "@astrojs/check": "^0.9.12",
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@types/three": "^0.187.0",
