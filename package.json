@@ -48,7 +48,7 @@
     "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "sass": "^1.109.0",
